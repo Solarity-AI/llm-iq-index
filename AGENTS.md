@@ -19,6 +19,14 @@ models, per thinking mode. Live at https://solarity-ai.github.io/llm-iq-index/.
 `data.js` (GENERATED) → `app.js` renders it in `index.html`. `scripts/update-from-aa.mjs` merges Artificial Analysis
 scores into `data/models.json`; models it cannot classify are held back as `pending`.
 
+## Tests
+
+`tests/*.test.mjs` run offline. `scoring` and `data` read the generated `data.js` (`data.test.mjs` expects exactly 20
+models, each with `META`), `update` and `reliability` cover `scripts/update-from-aa.mjs` with stubbed fetches (no
+network, no key), and `privacy` and `security` read `index.html` and `fonts.css`: no third-party loads and a
+Content-Security-Policy without inline script, so keep fonts and scripts self-hosted. `tests/helpers.mjs` loads
+`data.js` in a sandbox.
+
 ## Rules
 
 - Never hand-edit `data.js` or the version stamps in `index.html`: edit `data/models.json` or the scripts, then run
