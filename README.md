@@ -1,4 +1,4 @@
-# LLM IQ Index
+# LLM IQ Leaderboard
 
 [![LLM IQ Index: one IQ-style number for every frontier model and every thinking mode, with sources](og.png)](https://solarity-ai.github.io/llm-iq-leaderboard/)
 
