@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://solarity-ai.github.io/llm-iq-index/sitemap.xml
+Sitemap: https://solarity-ai.github.io/llm-iq-leaderboard/sitemap.xml

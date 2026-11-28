@@ -20,6 +20,6 @@ test("CSP only allows same-origin fonts and styles", () => {
 test("share metadata points at files the site actually deploys", () => {
   const wf = readFileSync(new URL("../.github/workflows/site.yml", import.meta.url), "utf8");
   for (const f of ["og.png", "robots.txt", "sitemap.xml"]) assert.match(wf, new RegExp(`cp [^\n]*${f.replace(".", "\.")}`), f);
-  assert.match(html, /property="og:image" content="https:\/\/solarity-ai\.github\.io\/llm-iq-index\/og\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/solarity-ai\.github\.io\/llm-iq-leaderboard\/og\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
 });
