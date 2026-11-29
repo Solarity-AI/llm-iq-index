@@ -3,7 +3,7 @@
 Verify: `npm run check` (build, `node --test`, and a check that the generated `data.js` and `index.html` are committed;
 CI runs it on every pull request).
 
-LLM IQ Index: a static site with 1 IQ-style number for the 10 strongest closed and 10 strongest open-weight language
+LLM IQ Leaderboard: a static site with 1 IQ-style number for the 10 strongest closed and 10 strongest open-weight language
 models, per thinking mode. Live at https://solarity-ai.github.io/llm-iq-leaderboard/.
 
 ## Commands

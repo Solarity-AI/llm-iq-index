@@ -18,4 +18,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
   }
-}).listen(port, () => console.log(`LLM IQ Index running at http://localhost:${port}`));
+}).listen(port, () => console.log(`LLM IQ Leaderboard running at http://localhost:${port}`));
