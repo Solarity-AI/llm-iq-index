@@ -67,7 +67,7 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if git diff --quiet -- data/models.json data.js index.html; then echo "No data changes."; exit 0; fi
-          git config user.name "llm-iq-index bot"
+          git config user.name "llm-iq-leaderboard bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="data/refresh-${GITHUB_RUN_ID}"
           title="chore(data): refresh scores from Artificial Analysis"
