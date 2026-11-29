@@ -66,13 +66,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if git diff --quiet -- data/models.json data.js index.html; then echo "No data changes."; exit 0; fi
+          if git diff --quiet -- data/models.json data.js index.html model.html; then echo "No data changes."; exit 0; fi
           git config user.name "llm-iq-leaderboard bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="data/refresh-${GITHUB_RUN_ID}"
           title="chore(data): refresh scores from Artificial Analysis"
           git switch -c "$branch"
-          git add data/models.json data.js index.html
+          git add data/models.json data.js index.html model.html
           git commit -m "$title"
           git push origin "$branch"
           body="Automated data refresh by the Site workflow: ${RUN}"
@@ -109,7 +109,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir -p _site
-          cp index.html app.js data.js fonts.css og.png robots.txt sitemap.xml _site/
+          cp index.html model.html app.js render.js model.js data.js fonts.css site.css og.png robots.txt sitemap.xml _site/
           cp -r fonts _site/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
