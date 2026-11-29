@@ -1,6 +1,6 @@
 # LLM IQ Leaderboard
 
-[![LLM IQ Index: one IQ-style number for every frontier model and every thinking mode, with sources](og.png)](https://solarity-ai.github.io/llm-iq-leaderboard/)
+[![LLM IQ Leaderboard: one IQ-style number for every frontier model and every thinking mode, with sources](og.png)](https://solarity-ai.github.io/llm-iq-leaderboard/)
 
 One IQ-style number for each of the 10 strongest closed and 10 strongest open-weight language models, for every thinking mode they offer.
 

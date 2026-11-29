@@ -1,5 +1,5 @@
 {
-  "name": "llm-iq-index",
+  "name": "llm-iq-leaderboard",
   "private": true,
   "type": "module",
   "scripts": {

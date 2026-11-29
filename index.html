@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>LLM IQ Index</title>
+<title>LLM IQ Leaderboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Estimated IQ scores for the top 10 closed and top 10 open-weight LLMs across every thinking mode, with sources and method.">
 <link rel="canonical" href="https://solarity-ai.github.io/llm-iq-leaderboard/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d14'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='36' text-anchor='middle' fill='%23d8bf86'%3EIQ%3C/text%3E%3C/svg%3E">
-<meta property="og:title" content="LLM IQ Index">
+<meta property="og:title" content="LLM IQ Leaderboard">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://solarity-ai.github.io/llm-iq-leaderboard/">
 <meta property="og:image" content="https://solarity-ai.github.io/llm-iq-leaderboard/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The LLM IQ Index: a live leaderboard of IQ-style scores for 10 closed and 10 open-weight language models">
+<meta property="og:image:alt" content="The LLM IQ Leaderboard: a live leaderboard of IQ-style scores for 10 closed and 10 open-weight language models">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LLM IQ Index">
+<meta name="twitter:title" content="LLM IQ Leaderboard">
 <meta name="twitter:description" content="One IQ number for every frontier LLM and every thinking mode, with sources, refreshed from Artificial Analysis data.">
 <meta name="twitter:image" content="https://solarity-ai.github.io/llm-iq-leaderboard/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"LLM IQ Index","description":"Estimated IQ-style scores for the 10 strongest closed and 10 strongest open-weight language models, for every thinking mode, derived from the Artificial Analysis Intelligence Index and TrackingAI's offline IQ test.","url":"https://solarity-ai.github.io/llm-iq-leaderboard/","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Solarity AI","url":"https://github.com/Solarity-AI"},"isBasedOn":["https://artificialanalysis.ai/","https://www.trackingai.org/"],"license":"https://github.com/Solarity-AI/llm-iq-leaderboard"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"LLM IQ Leaderboard","description":"Estimated IQ-style scores for the 10 strongest closed and 10 strongest open-weight language models, for every thinking mode, derived from the Artificial Analysis Intelligence Index and TrackingAI's offline IQ test.","url":"https://solarity-ai.github.io/llm-iq-leaderboard/","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Solarity AI","url":"https://github.com/Solarity-AI"},"isBasedOn":["https://artificialanalysis.ai/","https://www.trackingai.org/"],"license":"https://github.com/Solarity-AI/llm-iq-leaderboard"}</script>
 <meta property="og:description" content="One IQ number for every frontier LLM and every thinking mode, with sources, refreshed from Artificial Analysis data.">
 <link rel="preload" href="fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -128,13 +128,18 @@ button.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;over
 .method{border-top:1px solid var(--line);padding-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
 .method ol{margin:0;padding-left:20px;display:grid;gap:14px;color:var(--muted)}
 .method li b{color:var(--fg)}
+.method ol>li{min-width:0}
+.formula{font:.78rem/1.6 var(--mono);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;overflow-x:auto;white-space:pre}
+.calc summary{cursor:pointer;font-size:.8rem;color:var(--gold)}
+.calc ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;font:.72rem var(--mono);color:var(--muted)}
+.calc li span{display:inline-block;min-width:70px}
 code{font-family:var(--mono);font-size:.88em;color:var(--fg)}
 footer{font:.75rem var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px}
 @media (max-width:720px){.podium{grid-template-columns:1fr;gap:8px}
   .pod{grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;padding:14px 16px;align-items:center}
   .pod .rk{grid-column:1/-1}.pod .score{grid-row:2/4;font-size:2.6rem}.pod .nm,.pod .md{grid-column:2}
   .wrap{gap:48px;padding-block:32px 56px}
-  th,td{padding:10px}td:nth-child(2){white-space:normal}.rank{width:32px}.method{grid-template-columns:1fr}.hide-sm{display:none}}
+  th,td{padding:10px}td:nth-child(2){white-space:normal}.rank{width:32px}.method{grid-template-columns:minmax(0,1fr)}.hide-sm{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -142,7 +147,7 @@ footer{font:.75rem var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;ga
 <div class="wrap">
   <header>
     <div class="eyebrow">Live · data updated <span id="upd">10 Nov 2026</span></div>
-    <h1>The LLM <em>IQ</em> Index</h1>
+    <h1>The LLM <em>IQ</em> Leaderboard</h1>
     <p class="lede">One IQ-style number for every frontier language model and every thinking mode it offers. Anchored on an unpublished human IQ test, extended with the leading independent benchmark. Every score links to its sources.</p>
     <div class="meta"><span><b>20</b> models</span><span><b id="m-n">60</b> model × mode entries</span><span><b>10</b> closed · <b>10</b> open weights</span><span>Sources: TrackingAI · Artificial Analysis</span></div>
   </header>
@@ -188,6 +193,12 @@ footer{font:.75rem var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;ga
       <li><b>Benchmark mapping.</b> Each thinking mode's Artificial Analysis Intelligence Index (v5, 0–100) converts to IQ with <code>IQ = 100 + 0.6 × index</code>. The factor puts the strongest modes where TrackingAI's offline test measures them, around 130–135.</li>
       <li><b>Direct IQ test.</b> Where TrackingAI tested that exact model and mode on its offline test, whose questions are never published, the final score averages the mapped number with the measured IQ. These rows carry a <span class="tested" style="margin:0">tested</span> mark; tap or click it to see the raw results.</li>
       <li><b>Why not Mensa Norway.</b> Top models nearly max out the public Mensa Norway test (147–148) and may have seen its questions in training. It appears only in tooltips.</li>
+      <li><b>The formula, in full.</b>
+        <pre class="formula" aria-label="IQ formula">mapped = 100 + 0.6 × benchmark      benchmark = Artificial Analysis Intelligence Index, 0–100
+IQ     = mapped                       when TrackingAI has not tested that mode
+IQ     = (mapped + TrackingAI) ÷ 2    when TrackingAI tested that exact model and mode
+         rounded to a whole number</pre>
+        Each model card's "Show the math" lists this working for every mode, and the IQ cell shows it on hover. The code is <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/scripts/build.mjs">scripts/build.mjs</a> (<code>iqFor</code>) and the data <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/data/models.json">data/models.json</a>, so anyone can rerun it.</li>
       <li><b>Release dates and sizes.</b> Release month and parameter counts come from each model's Artificial Analysis page. Open-weight labs publish their sizes (total, and active for mixture-of-experts models). Closed labs do not, so those sizes are marked <span class="est">est.</span>: rough tier estimates from each model's price and speed compared with open models of known size, accurate to a factor of about two at best.</li>
       <li><b>Kept current.</b> Scores are refreshed from the Artificial Analysis API whenever the data job is run, so a new model appears once it is benchmarked and the job has run. Parameter counts for new models and TrackingAI test results are added by hand.</li>
       <li><b>Read with care.</b> These are estimates of reasoning ability on an IQ-style scale, not psychometric IQ. Treat gaps of 2–3 points as noise. Kimi K3.1 Pro weights were announced but not yet released. Gemini 3.8 Flash's tested mode is matched to "high" as the closest fit.</li>
@@ -198,11 +209,12 @@ footer{font:.75rem var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;ga
     <span>Data: <a href="https://www.trackingai.org/home">TrackingAI.org</a> (offline test, updated 4 Nov 2026)</span>
     <span><a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a> Intelligence Index v5</span>
     <span>No cookies, no tracking, no third-party requests.</span>
+    <span>Sister site: <a href="https://solarity-ai.github.io/llm-karen-leaderboard/">LLM Karen Leaderboard</a></span>
     <span>Built by <a href="https://github.com/Solarity-AI/llm-iq-leaderboard">Solarity AI</a></span>
   </footer>
 </div>
 
 <script src="data.js?v=bd94bd9e" defer></script>
-<script src="app.js?v=2849a613" defer></script>
+<script src="app.js?v=c3323f81" defer></script>
 </body>
 </html>
