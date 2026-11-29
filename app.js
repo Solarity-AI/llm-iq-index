@@ -1,16 +1,9 @@
-if(typeof rows==="undefined"){const m="The score data did not load. Reload the page; if this keeps happening, the site is being updated.";document.getElementById("rows").innerHTML=`<tr><td colspan="9" class="empty" role="alert">${m}</td></tr>`;throw new Error("data.js missing")}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const col=t=>t==="open"?"var(--open)":"var(--closed)";
-const pct=iq=>Math.max(2,Math.min(100,(iq-100)/45*100));
-const r1=n=>String(Math.round(n*10)/10);
-/** The full working of one mode's IQ, so anyone can check it by hand (same as iqFor in scripts/build.mjs). */
-const math=r=>{const est=100+0.6*r.aa;return r.a?`(100 + 0.6 × ${r.aa} + ${r.a[0]}) ÷ 2 = ${r1((est+r.a[0])/2)} → ${r.iq}`:`100 + 0.6 × ${r.aa} = ${r1(est)} → ${r.iq}`};
-const tip=r=>r.a?`TrackingAI ${r.a[2]}: offline test ${r.a[0]} · Mensa Norway ${r.a[1]}`:"";
+if(typeof rows==="undefined"||typeof calcBlock==="undefined"){const m="The score data did not load. Reload the page; if this keeps happening, the site is being updated.";document.getElementById("rows").innerHTML=`<tr><td colspan="9" class="empty" role="alert">${m}</td></tr>`;throw new Error("data.js or render.js missing")}
 const byType={all:rows,closed:rows.filter(r=>r.type==="closed"),open:rows.filter(r=>r.type==="open")};
 for(const k in byType)document.getElementById("n-"+k).textContent=byType[k].length;
 document.getElementById("m-n").textContent=rows.length;
 
-document.getElementById("podium").innerHTML=topModels(3).map((r,i)=>`<div class="pod"><span class="rk">No. ${i+1}</span><span class="score">${r.iq}</span><span class="nm"><i class="dot ${r.type}" aria-hidden="true"></i>${esc(r.name)}<span class="sr-only"> (${r.type==="open"?"open weights":"closed"})</span></span><span class="md">${esc(r.mode)} mode · benchmark ${r.aa}</span></div>`).join("");
+document.getElementById("podium").innerHTML=topModels(3).map((r,i)=>`<a class="pod" href="${modelHref(r.name,r.mode)}"><span class="rk">No. ${i+1}</span><span class="score">${r.iq}</span><span class="nm"><i class="dot ${r.type}" aria-hidden="true"></i>${esc(r.name)}<span class="sr-only"> (${r.type==="open"?"open weights":"closed"})</span></span><span class="md">${esc(r.mode)} mode · benchmark ${r.aa}</span></a>`).join("");
 
 let tab="all",sortKey="iq",sortDir=-1;
 const open=new Set();
@@ -24,7 +17,7 @@ function render(){
   if(sortKey!=="iq"||sortDir!==-1){const f=SORTS[sortKey];ranked.sort(([a],[b])=>{const x=f(a),y=f(b);return (x<y?-1:x>y?1:0)*sortDir||b.iq-a.iq})}
   const html=ranked.filter(([r])=>(r.name+" "+r.mode+" "+r.org).toLowerCase().includes(q)).map(([r,n])=>`<tr class="${n<=3?"top3":""}">
     <td class="rank">${String(n).padStart(2,"0")}</td>
-    <td><i class="dot ${r.type}" aria-hidden="true"></i><span class="model">${esc(r.name)}</span><span class="sr-only"> (${r.type==="open"?"open weights":"closed"})</span> <span class="mode">· ${esc(r.mode)}</span>${r.a?`<button type="button" class="tested" aria-expanded="${open.has(key(r))}" data-key="${esc(key(r))}" title="${esc(tip(r))}">tested</button>${open.has(key(r))?`<span class="tdetail">${esc(tip(r))}<br>IQ = ${esc(math(r))}</span>`:""}`:""}</td>
+    <td><i class="dot ${r.type}" aria-hidden="true"></i><a class="model" href="${modelHref(r.name,r.mode)}">${esc(r.name)}</a><span class="sr-only"> (${r.type==="open"?"open weights":"closed"})</span> <span class="mode">· ${esc(r.mode)}</span>${r.a?`<button type="button" class="tested" aria-expanded="${open.has(key(r))}" data-key="${esc(key(r))}" title="${esc(tip(r))}">tested</button>${open.has(key(r))?`<span class="tdetail">${esc(tip(r))}<br>IQ = ${esc(math(r))}</span>`:""}`:""}</td>
     <td class="kind hide-sm">${esc(r.org)}</td>
     <td class="num hide-sm">${rel(r.name)}</td>
     <td class="num hide-sm">${params(r.name)}</td>
@@ -57,7 +50,7 @@ const h=location.hash.slice(1);setTab(["closed","open"].includes(h)?h:"all");
 function cards(type){
   return M.filter(m=>m[2]===type).map(m=>{
     const rs=rows.filter(r=>r.name===m[0]);
-    return `<article class="card"><div class="row"><div><div class="nm">${esc(m[0])}</div><div class="org">${esc(m[1])} · ${rel(m[0])} · ${params(m[0])}</div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(m[0])}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
+    return `<article class="card"><div class="row"><div><a class="nm" href="${modelHref(m[0])}">${esc(m[0])}</a><div class="org">${esc(m[1])} · ${rel(m[0])} · ${params(m[0])}</div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(m[0])}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
     <div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <span title="Measured by TrackingAI" aria-hidden="true">◆</span><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
     <details class="calc"><summary>Show the math</summary><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${esc(math(r))}</code></li>`).join("")}</ul></details></article>`;
   }).join("");

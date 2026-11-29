@@ -1,6 +1,6 @@
 # Rules for AI agents
 
-Verify: `npm run check` (build, `node --test`, and a check that the generated `data.js` and `index.html` are committed;
+Verify: `npm run check` (build, `node --test`, and a check that the generated `data.js`, `index.html` and `model.html` are committed;
 CI runs it on every pull request).
 
 LLM IQ Leaderboard: a static site with 1 IQ-style number for the 10 strongest closed and 10 strongest open-weight language
@@ -10,20 +10,23 @@ models, per thinking mode. Live at https://solarity-ai.github.io/llm-iq-leaderbo
 
 - `npm run check`: the verify command above. Node 22 or later (`.nvmrc`); no dependencies to install.
 - `npm test`: the tests alone (`node --test tests/*.test.mjs`, offline). 1 file: `node --test tests/scoring.test.mjs`.
-- `npm run build`: regenerates `data.js` from `data/models.json` and stamps asset versions in `index.html`.
+- `npm run build`: regenerates `data.js` from `data/models.json` (with a unique page slug per model) and stamps asset
+  versions in `index.html` and `model.html`.
 - `npm start`: serves the site at http://localhost:8080 (`PORT` to change it).
 
 ## Layout and data flow
 
 `data/models.json` (curated + refreshed data) → `scripts/pick.mjs` (top 10 of each kind) → `scripts/build.mjs` →
-`data.js` (GENERATED) → `app.js` renders it in `index.html`. `scripts/update-from-aa.mjs` merges Artificial Analysis
+`data.js` (GENERATED) → `render.js` (shared helpers, calculation and evidence blocks) → `app.js` renders the board in
+`index.html`, and `model.js` renders one model's page in `model.html?m=<slug>&mode=<mode>`. Both pages share `site.css`. `scripts/update-from-aa.mjs` merges Artificial Analysis
 scores into `data/models.json`; models it cannot classify are held back as `pending`.
 
 ## Tests
 
 `tests/*.test.mjs` run offline. `scoring` and `data` read the generated `data.js` (`data.test.mjs` expects exactly 20
 models, each with `META`), `update` and `reliability` cover `scripts/update-from-aa.mjs` with stubbed fetches (no
-network, no key), and `privacy` and `security` read `index.html` and `fonts.css`: no third-party loads and a
+network, no key), `data` also runs `render.js` on the real data (slugs, links, every calculation and evidence item), and `privacy` and
+`security` read `index.html`, `model.html`, `fonts.css`, `site.css` and the deployed-file list in `site.yml`: no third-party loads and a
 Content-Security-Policy without inline script, so keep fonts and scripts self-hosted. `tests/helpers.mjs` loads
 `data.js` in a sandbox.
 

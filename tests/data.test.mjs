@@ -21,3 +21,49 @@ test("only open-weight models claim disclosed parameter counts", () => {
     assert.equal(meta[name][2].startsWith("~"), !open, name);
   }
 });
+
+// Model pages (model.html?m=<slug>&mode=<mode>), rendered by render.js and model.js.
+import { loadRenderer } from "./helpers.mjs";
+const R = loadRenderer();
+const names = [...new Set(R.rows.map(r => r.name))];
+
+test("every model has a unique, URL-safe page slug", () => {
+  const slugs = names.map(n => R.slugOf(n));
+  assert.equal(new Set(slugs).size, names.length);
+  for (const s of slugs) assert.match(s, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+});
+
+test("the podium, table and cards link to each model's page", () => {
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  assert.equal((app.match(/href="\$\{modelHref\(/g) || []).length, 3);
+  assert.equal(R.modelHref("Claude Opus 5.5", "max"), "model.html?m=claude-opus-5-5&amp;mode=max");
+  assert.equal(R.modelHref("Muse Wonder", "Full max"), "model.html?m=muse-wonder&amp;mode=Full%20max");
+});
+
+test("each calculation ends in the board's IQ and never prints null, NaN or undefined", () => {
+  for (const r of R.rows) {
+    const html = R.calcBlock(r);
+    assert.doesNotMatch(html, /null|NaN|undefined/, `${r.name} ${r.mode}`);
+    assert.match(html, new RegExp(`→ ${r.iq}</code>`), `${r.name} ${r.mode}`);
+    assert.match(html, new RegExp(`= <b>${r.iq}</b>`), `${r.name} ${r.mode}`);
+    assert.match(html, r.a ? /TrackingAI offline IQ test<\/span><code>\d+</ : /not tested/, `${r.name} ${r.mode}`);
+  }
+});
+
+test("the evidence lists every source number with a link", () => {
+  for (const n of names) {
+    const html = R.evidence(n), rs = R.modelRows(n), tested = rs.filter(r => r.a).length;
+    // 1 benchmark per mode, offline + Mensa per tested mode, release, parameters
+    assert.equal((html.match(/<li>/g) || []).length, rs.length + 2 * tested + 2, n);
+    assert.equal((html.match(/<li>[\s\S]*?href="https:\/\//g) || []).length, rs.length + 2 * tested + 2, n);
+    assert.doesNotMatch(html, /null|NaN|undefined/, n);
+    for (const r of rs) assert.ok(html.includes(`Intelligence Index <b>${r.aa}</b>`), `${n} ${r.mode}`);
+  }
+});
+
+test("the renderer escapes data before it reaches the page", () => {
+  assert.equal(R.esc('<img src=x onerror="a">&'), "&lt;img src=x onerror=&quot;a&quot;&gt;&amp;");
+  const model = readFileSync(new URL("../model.js", import.meta.url), "utf8");
+  assert.match(model, /esc\(slug\)/, "the not-found message escapes the URL value");
+  assert.doesNotMatch(model, /\[(slug|want)\]/, "URL values are never used as object keys");
+});
