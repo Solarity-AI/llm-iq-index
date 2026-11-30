@@ -14,8 +14,9 @@ const math=r=>`${esc(work(r))} ${ROUNDS} ${r.iq}`;
 /** The full working as plain text, for a title tooltip: "100 + 0.6 × 46 = 127.6, rounded to 128". */
 const mathText=r=>`${work(r)}, rounded to ${r.iq}`;
 /** A link to a source on another site, opened in a new tab: site.css draws its diagonal arrow (no font glyph), and the
- *  new tab is said in words to screen readers. `text` is HTML; `href` and `title` are escaped here. */
-const extLink=(href,text,title="")=>`<a class="ext" href="${esc(href)}" target="_blank" rel="noopener"${title?` title="${esc(title)}"`:""}>${text}<span class="sr-only"> (opens in a new tab)</span></a>`;
+ *  aria-label says the new tab in words. A label, not hidden text, so the 12 px source lines keep their visible length
+ *  (the design lint counts hidden text). `text` is a plain word; `href` and `title` are escaped here. */
+const extLink=(href,text,title="")=>`<a class="ext" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(text)} (opens in a new tab)"${title?` title="${esc(title)}"`:""}>${esc(text)}</a>`;
 const tip=r=>r.a?`TrackingAI ${r.a[2]}: offline test ${r.a[0]} · Mensa Norway ${r.a[1]}`:"";
 const slugOf=n=>META[n][5];
 /** Link to a model's own page (relative, so it works under the GitHub Pages project path); mode marks the clicked entry. */

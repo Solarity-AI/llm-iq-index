@@ -94,7 +94,8 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
   `site.css` draws them in the text colour instead: 1 arrow shape (`--arrow`, 1 em) on the back link, before and after
   the previous and next links, between a working and its rounded IQ ("rounds to"), and turned up-right after a link
   that opens a source in a new tab (`ext`); a diamond (`tmark`) marks a mode TrackingAI tested. The text beside each,
-  or a screen-reader label, says what it means.
+  or a screen-reader label, says what it means. An `ext` link says "opens in a new tab" in its `aria-label`, not in
+  hidden text, so its 12 px source line stays under the design lint's 80-character paragraph limit.
 
 ### Voice
 

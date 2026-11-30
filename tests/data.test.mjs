@@ -62,10 +62,11 @@ test("the evidence lists every source number with a link", () => {
     assert.equal((html.match(/<li>[\s\S]*?href="https:\/\//g) || []).length, rs.length + 2 * tested + 2, n);
     assert.doesNotMatch(html, /null|NaN|undefined/, n);
     for (const r of rs) assert.ok(html.includes(`Intelligence Index <b>${r.aa}</b>`), `${n} ${r.mode}`);
-    // Every source opens in a new tab: its arrow is drawn (class ext) and the new tab said in words.
+    // Every source opens in a new tab: its arrow is drawn (class ext) and its label says the new tab in words. The
+    // label is an aria-label, not hidden text, so a 12 px source line is no longer in the page than it looks.
     const links = html.match(/<a [^>]*>[\s\S]*?<\/a>/g) || [];
     assert.ok(links.length >= rs.length + 2, n);
-    for (const a of links) assert.match(a, /^<a class="ext" href="https:\/\/[^"]+" target="_blank" rel="noopener">\w+<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>$/, `${n}: ${a}`);
+    for (const a of links) assert.match(a, /^<a class="ext" href="https:\/\/[^"]+" target="_blank" rel="noopener" aria-label="(\w+) \(opens in a new tab\)">\1<\/a>$/, `${n}: ${a}`);
   }
 });
 
