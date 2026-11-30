@@ -31,7 +31,7 @@ Artificial Analysis scores into `data/models.json`; models it cannot classify ar
 | Path | What it holds |
 | --- | --- |
 | `index.html`, `app.js` | the board: podium, tabs, search, sortable table (first 20 rows, "Show 20 more"), model cards, method |
-| `model.html`, `model.js` | 1 model's page: each mode's IQ calculation and evidence; an unknown slug shows "Model not found" with up to 3 "Did you mean" links |
+| `model.html`, `model.js` | 1 model's page: each mode's IQ calculation and evidence; an address that nearly matches 1 model (case, punctuation, a date or version suffix) opens it; an unknown slug shows "Model not found" with up to 3 "Did you mean" links; no slug shows "Pick a model" with every model |
 | `render.js` | helpers both pages share: `esc`, `modelHref`, `math`, `calcBlock`, `evidence` |
 | `site.css`, `fonts.css`, `fonts/` | all styles (tokens from `DESIGN.md`); self-hosted fonts |
 | `data/models.json` | the 20 models: modes and scores from the refresh; `params`, `trackingai`, `aaNames` curated by hand |
@@ -59,7 +59,7 @@ all 5 places together.
 | `scoring` | the formula, ranking, podium, leaderboard sizes (reads the built `data.js`) |
 | `data` | the built `data.js` (exactly 20 models, each with `META`), and `render.js` on the real data: slugs, links, every calculation and evidence item |
 | `board` | `app.js` on a stand-in DOM: the first 20 rows with "show more", the visible count, tab, search and sort kept in the address, card order |
-| `model` | `model.js` on a stand-in DOM: the back link keeps the board view across previous, next and mode links; "Did you mean" on a not-found page |
+| `model` | `model.js` on a stand-in DOM: the back link keeps the board view across previous, next and mode links; near addresses that open 1 model; "Did you mean" on a not-found page; the "Pick a model" page |
 | `design` | `site.css` against `DESIGN.md`: type tokens, nothing under 12 px, the 4 px scale, color and type tables |
 | `privacy` | no third-party loads in `index.html`, `model.html`, `fonts.css`, `site.css`; the deployed-file list in `site.yml` |
 | `security` | a Content-Security-Policy without inline script and a referrer policy on both pages |
