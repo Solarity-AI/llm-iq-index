@@ -5,14 +5,27 @@
 const main=document.getElementById("model");
 if(typeof rows==="undefined"||typeof calcBlock==="undefined"){main.innerHTML='<p class="empty" role="alert">The score data did not load. Reload the page; if this keeps happening, the site is being updated.</p>';return}
 try{document.getElementById("upd").textContent=new Date(UPDATED).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch{}
-// Back to the board as the visitor left it: when they came from a searched, filtered or sorted board, the back link
-// reuses that board address (same origin only) and lands on the table.
+// Back to the board as the visitor left it: the board's tab, search and sort come from the board address they came
+// from (same site only), or else from this page's own address, where the links between model pages (previous, next,
+// modes) carry them, so the back link keeps that view after any number of hops and lands on the table. Only the
+// board's own keys and values are kept, the search capped as on the board.
+const view=src=>{
+  const o=new URLSearchParams(),g=k=>src.get(k)||"",q=g("q").trim().slice(0,80);
+  if(["closed","open"].includes(g("kind")))o.set("kind",g("kind"));
+  if(q)o.set("q",q);
+  if(["iq","aa","rel","params"].includes(g("sort")))o.set("sort",g("sort"));
+  if(["asc","desc"].includes(g("dir")))o.set("dir",g("dir"));
+  return o.toString();
+};
+let from=new URLSearchParams(location.search);
 try{
   const ref=new URL(document.referrer),board=new URL("./",location.href).pathname;
-  if(ref.origin===location.origin&&(ref.pathname===board||ref.pathname===board+"index.html")&&ref.search){
-    const back=document.querySelector(".back");back.href="./"+ref.search+"#h-board";back.textContent="← Back to the leaderboard";
-  }
+  if(ref.origin===location.origin&&(ref.pathname===board||ref.pathname===board+"index.html"))from=ref.searchParams;
 }catch{}
+const state=view(from);
+if(state){const back=document.querySelector(".back");back.href="./?"+state+"#h-board";back.textContent="← Back to the leaderboard"}
+/** A link to a model page that carries the board view along (modelHref's output is already HTML-escaped). */
+const href=(n,m)=>modelHref(n,m)+(state?"&amp;"+esc(state):"");
 const p=new URLSearchParams(location.search);
 const slug=p.get("m")||"",want=p.get("mode")||"";
 // Models in board order (each by its best mode); the URL value is only ever compared, never used as a key.
@@ -21,8 +34,21 @@ const i=order.findIndex(r=>slugOf(r.name)===slug);
 if(i<0){
   document.getElementById("m-name").textContent="Model not found";
   document.title="Model not found · LLM IQ Leaderboard";
-  const top=topModels(3).map(t=>`<li><a href="${modelHref(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`).join("");
-  main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. It may have left the top 10 of its kind.</p><a class="btn" href="./">See all 20 models</a><div class="nftop"><div class="eyebrow" id="h-top">Top three models</div><ol aria-labelledby="h-top">${top}</ol></div></section>`;
+  // "Did you mean": the models whose name or company shares the most words with the address, at most 3, best IQ
+  // first ("claude-opus-5-4" → Claude Opus 5.5, "gpt" → the top 3 GPT models). A word counts when it equals or starts
+  // (3+ letters) a word of the model; the first word counts double; numbers alone never make a match.
+  const words=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+  const asked=words(slug);
+  const score=t=>{
+    const own=words(t.name+" "+t.org);let n=0,word=false;
+    asked.forEach((w,j)=>{if(own.some(o=>o===w||(w.length>2&&o.startsWith(w)))){n+=j?1:2;if(/\D/.test(w))word=true}});
+    return word?n:0;
+  };
+  const scored=order.map(t=>[t,score(t)]),best=Math.max(0,...scored.map(x=>x[1]));
+  const near=best?scored.filter(x=>x[1]===best).slice(0,3).map(x=>x[0]):[];
+  const named=near.map(t=>`<a href="${href(t.name)}">${esc(t.name)}</a>`).reduce((s,a,j,l)=>s+(j?(j===l.length-1?" or ":", "):"")+a,"");
+  const top=topModels(3).map(t=>`<li><a href="${href(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`).join("");
+  main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. ${named?`Did you mean ${named}?`:"It may have left the top 10 of its kind."}</p><a class="btn" href="./">See all 20 models</a><div class="nftop"><div class="eyebrow" id="h-top">Top three models</div><ol aria-labelledby="h-top">${top}</ol></div></section>`;
   return;
 }
 const name=order[i].name,rs=modelRows(name);
@@ -40,10 +66,10 @@ const facts=[
   fact("TrackingAI",r.a?`${r.a[0]} <span class="sub">offline test</span>`:"not tested"),
   fact("Parameters",params(name)),
 ].join("");
-const pick=rs.length>1?`<nav class="mpick" aria-label="Thinking modes">${rs.map(x=>`<a href="${modelHref(name,x.mode)}" aria-current="${x===r}">${esc(x.mode)} · ${x.iq}</a>`).join("")}</nav>`:"";
-const allRows=rs.map(x=>`<tr aria-current="${x===r}"><td><a href="${modelHref(name,x.mode)}">${esc(x.mode)}</a>${x.a?' <span class="tag">tested</span>':""}</td><td><code>${esc(math(x))}</code></td><td class="iq">${x.iq}</td></tr>`).join("");
+const pick=rs.length>1?`<nav class="mpick" aria-label="Thinking modes">${rs.map(x=>`<a href="${href(name,x.mode)}" aria-current="${x===r}">${esc(x.mode)} · ${x.iq}</a>`).join("")}</nav>`:"";
+const allRows=rs.map(x=>`<tr aria-current="${x===r}"><td><a href="${href(name,x.mode)}">${esc(x.mode)}</a>${x.a?' <span class="tag">tested</span>':""}</td><td><code>${esc(math(x))}</code></td><td class="iq">${x.iq}</td></tr>`).join("");
 const prev=order[i-1],next=order[i+1];
-const nav=`<nav class="mnav" aria-label="Other models">${prev?`<a href="${modelHref(prev.name)}">← ${esc(prev.name)}</a>`:"<span></span>"}${next?`<a href="${modelHref(next.name)}">${esc(next.name)} →</a>`:""}</nav>`;
+const nav=`<nav class="mnav" aria-label="Other models">${prev?`<a href="${href(prev.name)}">← ${esc(prev.name)}</a>`:"<span></span>"}${next?`<a href="${href(next.name)}">${esc(next.name)} →</a>`:""}</nav>`;
 main.innerHTML=`<section class="mtop" aria-label="Score">
     <div class="mscore"><span class="eyebrow">${esc(r.mode)} mode</span><span class="big">${r.iq}</span><span class="sub">IQ-style score${r.a?", benchmark and direct test":", from the benchmark"}</span></div>
     <div class="mcalc">${pick}<div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(r.type)}"></i></div><span class="sub">IQ scale, 100 to 145</span></div>
