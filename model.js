@@ -27,10 +27,41 @@ if(state){const back=document.querySelector(".back");back.href="./?"+state+"#h-b
 /** A link to a model page that carries the board view along (modelHref's output is already HTML-escaped). */
 const href=(n,m)=>modelHref(n,m)+(state?"&amp;"+esc(state):"");
 const p=new URLSearchParams(location.search);
-const slug=p.get("m")||"",want=p.get("mode")||"";
+const slug=(p.get("m")||"").trim(),want=p.get("mode")||"";
 // Models in board order (each by its best mode); the URL value is only ever compared, never used as a key.
 const order=topModels(rows.length);
-const i=order.findIndex(r=>slugOf(r.name)===slug);
+/** 1 model's row in a list of models: kind dot, linked name, best IQ. */
+const pickRow=t=>`<li><a href="${href(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`;
+if(!slug){
+  // No model asked for: every model to pick from, in the board cards' order (closed, then open weights, each by best
+  // IQ), so the page is never a dead end.
+  document.getElementById("m-name").textContent="Pick a model";
+  document.title="Pick a model · LLM IQ Leaderboard";
+  const group=(k,label)=>`<div class="nftop"><div class="subh" id="h-${k}"><i class="dot ${k}" aria-hidden="true"></i>${label}</div><ol aria-labelledby="h-${k}">${order.filter(t=>t.type===k).map(pickRow).join("")}</ol></div>`;
+  main.innerHTML=`<section class="nf" aria-label="Pick a model"><p class="lede">Open any of the ${order.length} models for its IQ-style score, the full calculation and every source. Highest IQ first, as on the board.</p>${group("closed","Closed models")}${group("open","Open-weight models")}</section>`;
+  return;
+}
+// Forgiving links: an address that nearly matches exactly 1 model opens that model's page, and the address is
+// corrected to its slug. Nearly means the same letters and digits once case, spaces and punctuation are dropped
+// ("Claude Opus 5.5", "claude_opus_55"), against the page slug or the Artificial Analysis slug
+// ("deepseek-v4-1-flash-1017"); failing that, the same words with a date or version suffix missing or added ("claude
+// opus", "grok-4" or "gpt-6-astra-2026-09-15"). A different version ("claude-opus-5-4") or an added word
+// ("gemini-3-8-flash-lite") is not near. Several or no near models: "Did you mean" below.
+let i=order.findIndex(r=>slugOf(r.name)===slug);
+if(i<0){
+  const norm=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const flat=s=>norm(s).replaceAll("-","");
+  const keys=t=>[slugOf(t.name),norm(META[t.name][0])];
+  const q=norm(slug),qt=q.split("-");
+  const suffix=k=>{const kt=k.split("-"),[a,b]=kt.length<qt.length?[kt,qt]:[qt,kt];return a.every((w,j)=>w===b[j])&&b.slice(a.length).every(w=>/^v?\d+$/.test(w))};
+  const same=order.filter(t=>keys(t).some(k=>flat(k)===flat(q)));
+  const hits=same.length?same:order.filter(t=>keys(t).some(suffix));
+  if(q&&hits.length===1){
+    i=order.indexOf(hits[0]);
+    p.set("m",slugOf(hits[0].name));
+    try{history.replaceState(null,"",location.pathname+"?"+p+(location.hash||""))}catch{}
+  }
+}
 if(i<0){
   document.getElementById("m-name").textContent="Model not found";
   document.title="Model not found · LLM IQ Leaderboard";
@@ -47,7 +78,7 @@ if(i<0){
   const scored=order.map(t=>[t,score(t)]),best=Math.max(0,...scored.map(x=>x[1]));
   const near=best?scored.filter(x=>x[1]===best).slice(0,3).map(x=>x[0]):[];
   const named=near.map(t=>`<a href="${href(t.name)}">${esc(t.name)}</a>`).reduce((s,a,j,l)=>s+(j?(j===l.length-1?" or ":", "):"")+a,"");
-  const top=topModels(3).map(t=>`<li><a href="${href(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`).join("");
+  const top=topModels(3).map(pickRow).join("");
   main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. ${named?`Did you mean ${named}?`:"It may have left the top 10 of its kind."}</p><a class="btn" href="./">See all 20 models</a><div class="nftop"><div class="eyebrow" id="h-top">Top three models</div><ol aria-labelledby="h-top">${top}</ol></div></section>`;
   return;
 }
