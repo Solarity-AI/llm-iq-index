@@ -5,6 +5,14 @@
 const main=document.getElementById("model");
 if(typeof rows==="undefined"||typeof calcBlock==="undefined"){main.innerHTML='<p class="empty" role="alert">The score data did not load. Reload the page; if this keeps happening, the site is being updated.</p>';return}
 try{document.getElementById("upd").textContent=new Date(UPDATED).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}catch{}
+// Back to the board as the visitor left it: when they came from a searched, filtered or sorted board, the back link
+// reuses that board address (same origin only) and lands on the table.
+try{
+  const ref=new URL(document.referrer),board=new URL("./",location.href).pathname;
+  if(ref.origin===location.origin&&(ref.pathname===board||ref.pathname===board+"index.html")&&ref.search){
+    const back=document.querySelector(".back");back.href="./"+ref.search+"#h-board";back.textContent="← Back to the leaderboard";
+  }
+}catch{}
 const p=new URLSearchParams(location.search);
 const slug=p.get("m")||"",want=p.get("mode")||"";
 // Models in board order (each by its best mode); the URL value is only ever compared, never used as a key.

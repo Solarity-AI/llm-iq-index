@@ -27,8 +27,9 @@ scores into `data/models.json`; models it cannot classify are held back as `pend
 models, each with `META`), `update` and `reliability` cover `scripts/update-from-aa.mjs` with stubbed fetches (no
 network, no key), `data` also runs `render.js` on the real data (slugs, links, every calculation and evidence item), and `privacy` and
 `security` read `index.html`, `model.html`, `fonts.css`, `site.css` and the deployed-file list in `site.yml`: no third-party loads and a
-Content-Security-Policy without inline script, so keep fonts and scripts self-hosted. `tests/helpers.mjs` loads
-`data.js` in a sandbox.
+Content-Security-Policy without inline script, so keep fonts and scripts self-hosted. `board` runs `app.js` on a
+stand-in DOM: the first 20 rows with "show more", the visible count, tab, search and sort kept in the address, and
+card order. `tests/helpers.mjs` loads `data.js` in a sandbox.
 
 ## Rules
 

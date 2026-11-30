@@ -89,7 +89,23 @@ th[aria-sort="descending"],th[aria-sort="ascending"]{color:var(--fg)}
 .src a{font-size:var(--t-meta);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 35%,transparent);text-underline-offset:4px;padding-block:4px}
 .src a+a{margin-left:12px}
 .src a:hover{text-decoration-color:var(--gold)}
-.empty{padding:24px;color:var(--muted)}
+.empty{padding:24px;color:var(--muted);white-space:normal}
+/* the count above the table, the phone sort menu, and "show more" under the first 20 rows */
+.listbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:-12px}
+.count{flex:1 1 0;min-width:0;margin:0;font:var(--t-meta)/1.5 var(--mono);color:var(--muted)}
+.count b{color:var(--fg);font-weight:500}
+.sortpick,.sortval{display:none}
+.sortpick select{font:600 var(--t-meta)/1.5 var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:44px;cursor:pointer}
+.sortval{color:var(--muted)}
+.sortval .sub{display:inline;margin:0}
+.kindtag{margin-left:8px;color:var(--fg);border-style:solid;border-color:color-mix(in srgb,var(--open) 55%,transparent)}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.more[hidden],.morebtn[hidden]{display:none}
+.morebtn{font:600 var(--t-meta)/1.5 var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 20px;cursor:pointer;transition:border-color .2s}
+.morebtn:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.clearbtn{all:unset;cursor:pointer;padding-block:2px;color:var(--gold);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 35%,transparent);text-underline-offset:4px}
+.clearbtn:hover{text-decoration-color:var(--gold)}
+.clearbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* model cards: 4 columns on the laptop, 5 on the monitor */
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:var(--t-meta);color:var(--muted)}
@@ -199,6 +215,9 @@ a.model{color:var(--fg);text-decoration:underline dotted color-mix(in srgb,var(-
   .tabs button{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;padding:8px 12px;line-height:1.3}
   .tabs button .n{margin-left:0}
   .search{flex:1 1 100%;width:100%;min-height:44px}
+  .sortpick{display:block}.sortval{display:inline}
+  .morebtn{padding:12px 20px}
+  .clearbtn{padding-block:12px;margin-block:-12px}
   td:nth-child(2){white-space:normal}.rank{width:32px}
   .hide-sm{display:none}
   .method{grid-template-columns:minmax(0,1fr)}

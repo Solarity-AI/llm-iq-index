@@ -17,7 +17,7 @@ The look is an "observatory readout": a night-sky page, a large serif headline a
 
 ```mermaid
 flowchart LR
-  H[Header: eyebrow, H1, lede, meta] --> P[Top 3 podium] --> B[Tabbed table + search] --> C[20 model cards] --> M[Method] --> F[Footer]
+  H[Header: eyebrow, H1, lede, meta] --> P[Top 3 podium] --> B[Tabs + search, count, first 20 rows, show more] --> C[20 model cards] --> M[Method] --> F[Footer]
 ```
 
 ## 5-minute summary
@@ -74,7 +74,7 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
 ### Layout
 
 1. Width is 1240 px on the laptop and grows to 72% of the screen, up to 1680 px, on the monitor. Prose keeps a readable measure: the method list is capped at 64ch and the lede at 62ch.
-2. Board: a header, then the top-3 podium in 3 columns (stacked on phones). The table comes next, with tabs and search in 1 toolbar row (full width on phones). Model cards follow in 4 columns on the laptop and 5 on the monitor, then the method in 2 columns and the footer.
+2. Board: a header, then the top-3 podium in 3 columns (stacked on phones). The table comes next, with tabs and search in 1 toolbar row (full width on phones), then the count row ("20 of 60 entries"; on phones the sort menu sits at its right). The table shows its first 20 rows, with "Show 20 more" and "Show all" under it. Model cards follow, highest IQ first, in 4 columns on the laptop and 5 on the monitor, then the method in 2 columns and the footer.
 3. Model page: a back link, the name, and a score panel (score, mode pills with the scale bar, and facts). From 1100 px, the numbered calculation and the every-mode table sit side by side. Evidence follows in 3 columns, then previous and next.
 4. Model not found: a panel with the reason, a gold "See all 20 models" button and the top three models.
 5. There is 1 phone breakpoint, `max-width: 720px`. The views checked are the laptop (1536×960), the monitor (2560×1440) and the phone (360×780).
@@ -85,6 +85,10 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
 - **Chips**: `tested`, `est.` and `tag` are 12 px lowercase mono. `tested` is a button with a 24 px ring.
 - **Score bar**: 4 px tall. The fill is the kind color and the empty part is `--track`. It spans IQ 100 to 145.
 - **Calculation ledger**: numbered gold badges on a rail inside 1 panel, with the gold-ringed total below.
+- **Count**: 14 px mono muted, the shown number in `--fg` bold. It is the board's live status line.
+- **Show more**: 2 pill buttons on `--surface` with a `--line` border, centered under the table; the border turns gold on hover.
+- **Kind tag**: an `open` chip (the `tag` shape, solid border in the open color) after the mode on the Overall tab, so the kind does not rest on dot color alone. The Closed and Open weights tabs already name the kind and show no tag.
+- **Phone sort menu**: a native select pill (44 px) in the count row, phones only; desktop sorts by the column heads. The sorted-by value then shows after the mode in each row.
 - **Separators**: "·" separates meta items. This is part of the readout style.
 
 ### Voice

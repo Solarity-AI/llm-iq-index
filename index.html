@@ -26,7 +26,7 @@
 <link rel="preload" href="fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=e509ef3d">
-<link rel="stylesheet" href="site.css?v=167023cb">
+<link rel="stylesheet" href="site.css?v=832e6982">
 </head>
 <body>
 <div class="wrap">
@@ -54,11 +54,20 @@
         <input class="search" id="q" type="search" placeholder="Search model or mode" aria-label="Search model or mode">
       </div>
     </div>
-    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+    <div class="listbar">
+      <p class="count" id="status" role="status" aria-live="polite"></p>
+      <label class="sortpick"><span class="sr-only">Sort the leaderboard</span><select id="sort">
+        <option value="iq-desc" aria-label="IQ, highest first">IQ ↓</option><option value="iq-asc" aria-label="IQ, lowest first">IQ ↑</option>
+        <option value="aa-desc" aria-label="Benchmark, highest first">Benchmark ↓</option><option value="aa-asc" aria-label="Benchmark, lowest first">Benchmark ↑</option>
+        <option value="rel-desc">Newest</option><option value="rel-asc">Oldest</option>
+        <option value="params-desc">Largest</option><option value="params-asc">Smallest</option>
+      </select></label>
+    </div>
     <div class="board" id="board" role="tabpanel" aria-labelledby="t-all"><table>
       <thead><tr><th>#</th><th>Model · thinking mode</th><th class="hide-sm">Company</th><th class="hide-sm" aria-sort="none" data-sort="rel"><button type="button" class="sortbtn">Released<span class="arr" aria-hidden="true"></span></button></th><th class="hide-sm" aria-sort="none" data-sort="params"><button type="button" class="sortbtn">Params<span class="arr" aria-hidden="true"></span></button></th><th aria-sort="descending" data-sort="iq"><button type="button" class="sortbtn">IQ<span class="arr" aria-hidden="true"></span></button></th><th class="barcell hide-sm">IQ scale</th><th class="hide-sm" aria-sort="none" data-sort="aa"><button type="button" class="sortbtn" title="Artificial Analysis Intelligence Index, 0 to 100">Benchmark<span class="arr" aria-hidden="true"></span></button></th><th class="hide-sm">Sources</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
+    <div class="more" id="more" hidden><button type="button" class="morebtn" id="more-next">Show 20 more</button><button type="button" class="morebtn" id="more-all">Show all</button></div>
   </section>
 
   <section aria-labelledby="h-models">
@@ -104,6 +113,6 @@ IQ     = (mapped + TrackingAI) ÷ 2
 
 <script src="data.js?v=74b7750e" defer></script>
 <script src="render.js?v=f45531b8" defer></script>
-<script src="app.js?v=d2585de9" defer></script>
+<script src="app.js?v=644d5288" defer></script>
 </body>
 </html>
