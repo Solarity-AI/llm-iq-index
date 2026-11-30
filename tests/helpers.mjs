@@ -12,6 +12,6 @@ export function loadRenderer() {
   const ctx = {};
   vm.createContext(ctx);
   const src = ["../data.js", "../render.js"].map(f => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n;");
-  vm.runInContext(src + "\n;globalThis.__out={rows,META,calcBlock,evidence,modelHref,modelRows,slugOf,esc};", ctx);
+  vm.runInContext(src + "\n;globalThis.__out={rows,META,math,calcBlock,evidence,modelHref,modelRows,slugOf,esc};", ctx);
   return ctx.__out;
 }

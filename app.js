@@ -45,14 +45,14 @@ function render(){
   const shown=hits.slice(0,limit),sv=SORT_VALS[sortKey];
   const html=shown.map(([r,n])=>`<tr class="${n<=3?"top3":""}">
     <td class="rank">${String(n).padStart(2,"0")}</td>
-    <td><i class="dot ${r.type}" aria-hidden="true"></i><a class="model" href="${modelHref(r.name,r.mode)}">${esc(r.name)}</a> <span class="mode">· ${esc(r.mode)}</span>${kind(r,tab==="all")}${sortKey!=="iq"?`<span class="sortval"> · ${sv(r)}</span>`:""}${r.a?`<button type="button" class="tested" aria-expanded="${open.has(key(r))}" data-key="${esc(key(r))}" title="${esc(tip(r))}">tested</button>${open.has(key(r))?`<span class="tdetail">${esc(tip(r))}<br>IQ = ${esc(math(r))}</span>`:""}`:""}</td>
+    <td><i class="dot ${r.type}" aria-hidden="true"></i><a class="model" href="${modelHref(r.name,r.mode)}">${esc(r.name)}</a> <span class="mode">· ${esc(r.mode)}</span>${kind(r,tab==="all")}${sortKey!=="iq"?`<span class="sortval"> · ${sv(r)}</span>`:""}${r.a?`<button type="button" class="tested" aria-expanded="${open.has(key(r))}" data-key="${esc(key(r))}" title="${esc(tip(r))}">tested</button>${open.has(key(r))?`<span class="tdetail">${esc(tip(r))}<br>IQ = ${math(r)}</span>`:""}`:""}</td>
     <td class="kind hide-sm">${esc(r.org)}</td>
     <td class="num hide-sm">${rel(r.name)}</td>
     <td class="num hide-sm">${params(r.name)}</td>
-    <td class="iq" title="${esc(math(r))}">${r.iq}</td>
+    <td class="iq" title="${esc(mathText(r))}">${r.iq}</td>
     <td class="barcell hide-sm" aria-hidden="true"><div class="bar"><i style="width:${pct(r.iq)}%;background:${col(r.type)}"></i></div></td>
     <td class="num hide-sm">${r.aa}</td>
-    <td class="src hide-sm"><a href="${aaUrl(r.name)}" target="_blank" rel="noopener" title="Artificial Analysis model page">Benchmark ↗</a>${r.a?`<a href="${TA}" target="_blank" rel="noopener" title="${esc(tip(r))}">TrackingAI ↗</a>`:""}</td></tr>`).join("");
+    <td class="src hide-sm">${extLink(aaUrl(r.name),"Benchmark","Artificial Analysis model page")}${r.a?extLink(TA,"TrackingAI",tip(r)):""}</td></tr>`).join("");
   // The count, visible: "20 of 60 entries", or how many match the search.
   const count=q?`<b>${hits.length}</b> of ${list.length} entries match “${esc(raw)}”${shown.length<hits.length?` · ${shown.length} shown`:""}`:`<b>${shown.length}</b> of ${list.length} entries`;
   document.getElementById("status").innerHTML=`${count}<span class="sr-only">, sorted by ${SORT_NAMES[sortKey]}, ${sortDir<0?"highest":"lowest"} first</span>`;
@@ -93,8 +93,8 @@ function cards(type){
   return topModels(rows.length).filter(t=>t.type===type).map(({name,org})=>{
     const rs=modelRows(name);
     return `<article class="card"><div class="row"><div><a class="nm" href="${modelHref(name)}">${esc(name)}</a><div class="org">${esc(org)} · ${rel(name)} · <span class="nw">${params(name)}</span></div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(name)}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
-    <div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <span title="Measured by TrackingAI" aria-hidden="true">◆</span><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
-    <details class="calc"><summary>Show the math</summary><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${esc(math(r))}</code></li>`).join("")}</ul></details></article>`;
+    <div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <i class="tmark" title="Measured by TrackingAI" aria-hidden="true"></i><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
+    <details class="calc"><summary>Show the math</summary><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${math(r)}</code></li>`).join("")}</ul></details></article>`;
   }).join("");
 }
 document.getElementById("closed").innerHTML=cards("closed");
