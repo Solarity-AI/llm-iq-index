@@ -77,7 +77,8 @@ test("an unknown model offers up to 3 close names as \"Did you mean\" links", ()
     "gpt": ["GPT-6 Astra", "GPT-6.1 Sol", "GPT-6.1 Terra"],
     "deepseek-r2": ["DeepSeek V4.1 Flash", "DeepSeek V4 Pro"],
     "meta": ["Muse Wonder", "Muse Spark Open"],
-    "qwen": ["Qwen3.8 27B"],
+    "kimi-k2": ["Kimi K3.1 Pro"],
+    "qwen-4": ["Qwen3.8 27B"],
   };
   for (const [slug, names] of Object.entries(cases)) {
     const page = modelPage("model.html?m=" + slug);
@@ -102,6 +103,10 @@ test("an address that nearly matches exactly 1 model opens its page and corrects
     "Nvidia%20Nemotron%203%20Ultra%20550B%20A55B": "Nemotron 3 Ultra",
     "claude-opus": "Claude Opus 5.5", // version missing
     "Grok": "Grok 4.7",
+    "qwen": "Qwen3.8 27B", // version and size missing
+    "kimi": "Kimi K3.1 Pro", // version and variant missing
+    "deepseek-v4-1": "DeepSeek V4.1 Flash", // variant missing
+    "muse-spark": "Muse Spark Open",
     "gpt-6-astra-2026-09-15": "GPT-6 Astra", // date added
     "claude-opus-5-5-v2": "Claude Opus 5.5", // version added
   };
@@ -119,9 +124,19 @@ test("an address that nearly matches exactly 1 model opens its page and corrects
 });
 
 test("an address near several models or none keeps the \"Did you mean\" list", () => {
-  // None: a different version, an added word or a missing word is not near.
-  const none = { "claude-opus-5-4": ["Claude Opus 5.5"], "gemini-3-8-flash-lite": ["Gemini 3.8 Flash"], "deepseek-v4": ["DeepSeek V4.1 Flash", "DeepSeek V4 Pro"], "qwen": ["Qwen3.8 27B"] };
-  for (const [m, names] of Object.entries(none)) {
+  // None: a different version or an added word is not near, even when "Did you mean" names just 1 model.
+  // Several: a name start shared by more than 1 model.
+  const cases = {
+    "claude-opus-5-4": ["Claude Opus 5.5"],
+    "kimi-k2": ["Kimi K3.1 Pro"],
+    "qwen-4": ["Qwen3.8 27B"],
+    "gemini-3-8-flash-lite": ["Gemini 3.8 Flash"],
+    "deepseek-v4": ["DeepSeek V4.1 Flash", "DeepSeek V4 Pro"],
+    "deepseek-v4-2": ["DeepSeek V4.1 Flash", "DeepSeek V4 Pro"],
+    "gpt-6-1": ["GPT-6.1 Sol", "GPT-6.1 Terra"],
+    "claude": ["Claude Fable 5.2", "Claude Opus 5.5", "Claude Sonnet 5.5"],
+  };
+  for (const [m, names] of Object.entries(cases)) {
     const page = modelPage("model.html?m=" + m);
     assert.equal(page.name, "Model not found", m);
     assert.equal(page.fixed, null, m);

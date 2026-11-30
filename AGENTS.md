@@ -31,7 +31,7 @@ Artificial Analysis scores into `data/models.json`; models it cannot classify ar
 | Path | What it holds |
 | --- | --- |
 | `index.html`, `app.js` | the board: podium, tabs, search, sortable table (first 20 rows, "Show 20 more"), model cards, method |
-| `model.html`, `model.js` | 1 model's page: each mode's IQ calculation and evidence; an address that nearly matches 1 model (case, punctuation, a date or version suffix) opens it; an unknown slug shows "Model not found" with up to 3 "Did you mean" links; no slug shows "Pick a model" with every model |
+| `model.html`, `model.js` | 1 model's page: each mode's IQ calculation and evidence; an address that nearly matches 1 model (case, punctuation, a date or version suffix added, or only the start of its name, as in `qwen` or `deepseek-v4-1`) opens it; an unknown slug shows "Model not found" with up to 3 "Did you mean" links; no slug shows "Pick a model" with every model |
 | `render.js` | helpers both pages share: `esc`, `modelHref`, `math`, `calcBlock`, `evidence` |
 | `site.css`, `fonts.css`, `fonts/` | all styles (tokens from `DESIGN.md`); self-hosted fonts |
 | `data/models.json` | the 20 models: modes and scores from the refresh; `params`, `trackingai`, `aaNames` curated by hand |

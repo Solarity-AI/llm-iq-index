@@ -44,16 +44,19 @@ if(!slug){
 // Forgiving links: an address that nearly matches exactly 1 model opens that model's page, and the address is
 // corrected to its slug. Nearly means the same letters and digits once case, spaces and punctuation are dropped
 // ("Claude Opus 5.5", "claude_opus_55"), against the page slug or the Artificial Analysis slug
-// ("deepseek-v4-1-flash-1017"); failing that, the same words with a date or version suffix missing or added ("claude
-// opus", "grok-4" or "gpt-6-astra-2026-09-15"). A different version ("claude-opus-5-4") or an added word
+// ("deepseek-v4-1-flash-1017"); failing that, the start of the name with the rest missing, be it a version, size or
+// variant ("claude opus", "grok", "qwen", "kimi", "deepseek-v4-1"), or the name with a date or version suffix added
+// ("gpt-6-astra-2026-09-15"). A different version ("claude-opus-5-4", "kimi-k2") or an added word
 // ("gemini-3-8-flash-lite") is not near. Several or no near models: "Did you mean" below.
 let i=order.findIndex(r=>slugOf(r.name)===slug);
 if(i<0){
   const norm=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const flat=s=>norm(s).replaceAll("-","");
   const keys=t=>[slugOf(t.name),norm(META[t.name][0])];
-  const q=norm(slug),qt=q.split("-");
-  const suffix=k=>{const kt=k.split("-"),[a,b]=kt.length<qt.length?[kt,qt]:[qt,kt];return a.every((w,j)=>w===b[j])&&b.slice(a.length).every(w=>/^v?\d+$/.test(w))};
+  // Whole words; a word with its number glued on counts as 2 ("qwen3" → qwen, 3), a 1-letter version tag as 1 (v4, k3).
+  const words=s=>s.replace(/([a-z]{2,})(\d)/g,"$1-$2").split("-");
+  const q=norm(slug),qt=words(q);
+  const suffix=k=>{const kt=words(k);return kt.length<qt.length?kt.every((w,j)=>w===qt[j])&&qt.slice(kt.length).every(w=>/^v?\d+$/.test(w)):qt.every((w,j)=>w===kt[j])};
   const same=order.filter(t=>keys(t).some(k=>flat(k)===flat(q)));
   const hits=same.length?same:order.filter(t=>keys(t).some(suffix));
   if(q&&hits.length===1){
