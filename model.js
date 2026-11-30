@@ -13,7 +13,8 @@ const i=order.findIndex(r=>slugOf(r.name)===slug);
 if(i<0){
   document.getElementById("m-name").textContent="Model not found";
   document.title="Model not found · LLM IQ Leaderboard";
-  main.innerHTML=`<p class="lede">No model on the leaderboard matches “${esc(slug)}”. It may have left the top 10 of its kind.</p><p><a href="./">See all 20 models</a></p>`;
+  const top=topModels(3).map(t=>`<li><a href="${modelHref(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`).join("");
+  main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. It may have left the top 10 of its kind.</p><a class="btn" href="./">See all 20 models</a><div class="nftop"><div class="eyebrow" id="h-top">Top three models</div><ol aria-labelledby="h-top">${top}</ol></div></section>`;
   return;
 }
 const name=order[i].name,rs=modelRows(name);
@@ -40,8 +41,8 @@ main.innerHTML=`<section class="mtop" aria-label="Score">
     <div class="mcalc">${pick}<div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(r.type)}"></i></div><span class="sub">IQ scale, 100 to 145</span></div>
     <dl class="facts">${facts}</dl>
   </section>
-  <section aria-labelledby="h-calc"><h2 id="h-calc">How the ${esc(r.mode)} score was made</h2><div class="mcalc" style="margin-top:16px">${calcBlock(r)}</div></section>
-  <section aria-labelledby="h-modes"><h2 id="h-modes">Every thinking mode</h2><div class="allmodes" style="margin-top:16px"><table><thead><tr><th>Mode</th><th>Working</th><th>IQ</th></tr></thead><tbody>${allRows}</tbody></table></div></section>
-  <section aria-labelledby="h-ev"><h2 id="h-ev">Evidence</h2><div class="detail" style="margin-top:16px">${evidence(name)}</div></section>
+  <section aria-labelledby="h-calc"><h2 id="h-calc">How the ${esc(r.mode)} score was made</h2><div class="mcalc">${calcBlock(r)}</div></section>
+  <section aria-labelledby="h-modes"><h2 id="h-modes">Every thinking mode</h2><div class="allmodes"><table><thead><tr><th>Mode</th><th>Working</th><th>IQ</th></tr></thead><tbody>${allRows}</tbody></table></div></section>
+  <section aria-labelledby="h-ev"><h2 id="h-ev">Evidence</h2><div class="detail">${evidence(name)}</div></section>
   ${nav}`;
 })();

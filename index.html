@@ -26,7 +26,7 @@
 <link rel="preload" href="fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=e509ef3d">
-<link rel="stylesheet" href="site.css?v=6c22782a">
+<link rel="stylesheet" href="site.css?v=167023cb">
 </head>
 <body>
 <div class="wrap">
@@ -73,15 +73,18 @@
   </section>
 
   <section class="method" aria-labelledby="h-method">
-    <div><div class="eyebrow">Method</div><h2 id="h-method" style="margin-top:10px">How a score is made</h2></div>
+    <div><div class="eyebrow">Method</div><h2 id="h-method">How a score is made</h2></div>
     <ol>
       <li><b>Benchmark mapping.</b> Each thinking mode's Artificial Analysis Intelligence Index (v5, 0–100) converts to IQ with <code>IQ = 100 + 0.6 × index</code>. The factor puts the strongest modes where TrackingAI's offline test measures them, around 130–135.</li>
-      <li><b>Direct IQ test.</b> Where TrackingAI tested that exact model and mode on its offline test, whose questions are never published, the final score averages the mapped number with the measured IQ. These rows carry a <span class="tested" style="margin:0">tested</span> mark; tap or click it to see the raw results.</li>
+      <li><b>Direct IQ test.</b> Where TrackingAI tested that exact model and mode on its offline test, whose questions are never published, the final score averages the mapped number with the measured IQ. These rows carry a <span class="tested">tested</span> mark; tap or click it to see the raw results.</li>
       <li><b>Why not Mensa Norway.</b> Top models nearly max out the public Mensa Norway test (147–148) and may have seen its questions in training. It appears only in tooltips.</li>
       <li><b>The formula, in full.</b>
-        <pre class="formula" aria-label="IQ formula">mapped = 100 + 0.6 × benchmark      benchmark = Artificial Analysis Intelligence Index, 0–100
-IQ     = mapped                       when TrackingAI has not tested that mode
-IQ     = (mapped + TrackingAI) ÷ 2    when TrackingAI tested that exact model and mode
+        <pre class="formula" aria-label="IQ formula">mapped = 100 + 0.6 × benchmark
+         benchmark = Artificial Analysis Intelligence Index, 0–100
+IQ     = mapped
+         when TrackingAI has not tested that mode
+IQ     = (mapped + TrackingAI) ÷ 2
+         when TrackingAI tested that exact model and mode
          rounded to a whole number</pre>
         Each model's own page (click its name anywhere on this page) lists this working number by number for every mode, with every source number and its link; the model cards' "Show the math" and the IQ cell's hover show it in short. The code is <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/scripts/build.mjs">scripts/build.mjs</a> (<code>iqFor</code>) and the data <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/data/models.json">data/models.json</a>, so anyone can rerun it.</li>
       <li><b>Release dates and sizes.</b> Release month and parameter counts come from each model's Artificial Analysis page. Open-weight labs publish their sizes (total, and active for mixture-of-experts models). Closed labs do not, so those sizes are marked <span class="est">est.</span>: rough tier estimates from each model's price and speed compared with open models of known size, accurate to a factor of about two at best.</li>
@@ -101,6 +104,6 @@ IQ     = (mapped + TrackingAI) ÷ 2    when TrackingAI tested that exact model a
 
 <script src="data.js?v=74b7750e" defer></script>
 <script src="render.js?v=f45531b8" defer></script>
-<script src="app.js?v=02dc35c1" defer></script>
+<script src="app.js?v=d2585de9" defer></script>
 </body>
 </html>
