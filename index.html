@@ -26,7 +26,7 @@
 <link rel="preload" href="fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=e509ef3d">
-<link rel="stylesheet" href="site.css?v=0acb5571">
+<link rel="stylesheet" href="site.css?v=8fffba68">
 </head>
 <body>
 <div class="wrap">
@@ -95,7 +95,7 @@ IQ     = mapped
 IQ     = (mapped + TrackingAI) ÷ 2
          when TrackingAI tested that exact model and mode
          rounded to a whole number</pre>
-        Each model's own page (click its name anywhere on this page) lists this working number by number for every mode, with every source number and its link; the model cards' "Show the math" and the IQ cell's hover show it in short. The code is <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/scripts/build.mjs">scripts/build.mjs</a> (<code>iqFor</code>) and the data <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/data/models.json">data/models.json</a>, so anyone can rerun it.</li>
+        Each model's own page (click its name on the podium or in the table, or open its model card) lists this working number by number for every mode, with every source number and its link; an opened model card and the IQ cell's hover show it in short. The code is <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/scripts/build.mjs">scripts/build.mjs</a> (<code>iqFor</code>) and the data <a href="https://github.com/Solarity-AI/llm-iq-leaderboard/blob/main/data/models.json">data/models.json</a>, so anyone can rerun it.</li>
       <li><b>Release dates and sizes.</b> Release month and parameter counts come from each model's Artificial Analysis page. Open-weight labs publish their sizes (total, and active for mixture-of-experts models). Closed labs do not, so those sizes are marked <span class="est">est.</span>: rough tier estimates from each model's price and speed compared with open models of known size, accurate to a factor of about two at best.</li>
       <li><b>Kept current.</b> Scores are refreshed from the Artificial Analysis API whenever the data job is run, so a new model appears once it is benchmarked and the job has run. Parameter counts for new models and TrackingAI test results are added by hand.</li>
       <li><b>Read with care.</b> These are estimates of reasoning ability on an IQ-style scale, not psychometric IQ. Treat gaps of 2–3 points as noise. Kimi K3.1 Pro weights were announced but not yet released. Gemini 3.8 Flash's tested mode is matched to "high" as the closest fit.</li>
@@ -113,6 +113,6 @@ IQ     = (mapped + TrackingAI) ÷ 2
 
 <script src="data.js?v=74b7750e" defer></script>
 <script src="render.js?v=b35f9bc5" defer></script>
-<script src="app.js?v=4203956b" defer></script>
+<script src="app.js?v=9d970807" defer></script>
 </body>
 </html>

@@ -28,7 +28,7 @@ function modelPage(address, referrer = "", edit = s => s) {
   const links = [...main.matchAll(/href="(model\.html\?[^"]*)"/g)].map(m => new URL(m[1].replaceAll("&amp;", "&"), url).href);
   const nav = main.match(/<nav class="mnav"[\s\S]*?<\/nav>/)?.[0] || "";
   const next = [...nav.matchAll(/href="([^"]*)"/g)].map(m => new URL(m[1].replaceAll("&amp;", "&"), url).href);
-  return { back, main, links, next, fixed, url: url.href, title: document.title, name: el("m-name").textContent, lede: main.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] || "" };
+  return { back, main, links, next, fixed, url: url.href, title: document.title, name: el("m-name").textContent, org: el("m-org").innerHTML, lede: main.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] || "" };
 }
 /** The model names linked in a not-found page's "Did you mean" sentence. */
 const meant = page => [...page.lede.matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)].map(m => m[1]);
@@ -154,27 +154,49 @@ test("an address near several models or none keeps the \"Did you mean\" list", (
   assert.equal(modelPage("model.html?m=claude-opus-5", "", opus5).name, "Claude Opus 5");
 });
 
-test("no model in the address lists every model to pick from, in the board cards' order", () => {
+/** The rows of the ranked list of every model: [rank, name, company, IQ, kind]. */
+const ranks = page => [...(page.main.split('<ol class="ranks"')[1]?.split("</ol>")[0] || "").matchAll(
+  /<li><a href="[^"]+"><span class="rk" aria-hidden="true">(\d+)<\/span><span class="nm"><i class="dot (closed|open)" aria-hidden="true"><\/i>([^<]+)<span class="sr-only">[^<]*<\/span><\/span><span class="org">([^<]+)<\/span><span class="iq"><span class="sr-only">, IQ <\/span>(\d+)<\/span><\/a><\/li>/g)]
+  .map(m => [+m[1], m[3], m[4], +m[5], m[2]]);
+
+test("no model in the address lists every model as 1 overall ranked list: rank, name, company, IQ", () => {
   const { rows, topModels } = loadData();
   const order = topModels(rows.length);
+  const want = Array.from(order, (t, i) => [i + 1, t.name, t.org.replaceAll("&", "&amp;"), t.iq, t.type]);
   for (const address of ["model.html", "model.html?m=", "model.html?m=%20%20"]) {
     const page = modelPage(address);
     assert.equal(page.name, "Pick a model", address);
     assert.equal(page.title, "Pick a model · LLM IQ Leaderboard", address);
     assert.doesNotMatch(page.main, /not found|matches “/i, address);
-    for (const [kind, label] of [["closed", "Closed models"], ["open", "Open-weight models"]]) {
-      const group = page.main.split(`id="h-${kind}">`)[1]?.split("</ol>")[0] || "";
-      assert.match(group, new RegExp(label), address);
-      const names = [...group.matchAll(/<a href="[^"]+">(?:<i[^>]*><\/i>)?([^<]+)<\/a><span class="iq">(\d+)<\/span>/g)];
-      assert.deepEqual(names.map(m => m[1]), [...order.filter(t => t.type === kind).map(t => t.name)], `${address} ${kind}`);
-      const iqs = names.map(m => +m[2]);
-      assert.deepEqual(iqs, [...iqs].sort((x, y) => y - x), `${address} ${kind}`);
-    }
+    assert.doesNotMatch(page.main, /Closed models|Open-weight models/, "1 list, not grouped by kind");
+    assert.equal((page.main.match(/<ol/g) || []).length, 1, address);
+    assert.deepEqual(ranks(page), want, address);
+    const iqs = ranks(page).map(r => r[3]);
+    assert.deepEqual(iqs, [...iqs].sort((x, y) => y - x), "highest IQ first");
     assert.equal(new Set(page.links).size, 20, address);
   }
   // The board view the visitor came from rides along on every link.
   const from = modelPage("model.html", SITE + "?kind=open&q=deepseek");
   for (const href of from.links) assert.match(href, /&kind=open&q=deepseek$/, href);
+});
+
+test("an unknown model keeps its \"Did you mean\" links and lists every model under them", () => {
+  const page = modelPage("model.html?m=claude-opus-5-4");
+  assert.equal(page.name, "Model not found");
+  assert.deepEqual(meant(page), ["Claude Opus 5.5"]);
+  assert.equal(ranks(page).length, 20);
+  assert.ok(page.main.indexOf("Did you mean") < page.main.indexOf('<ol class="ranks"'), "the reason comes first");
+  assert.equal(ranks(modelPage("model.html?m=nope")).length, 20);
+});
+
+test("every model page names its kind with the kind dot, which keeps its color when the score bar is a sliver", () => {
+  const { rows, topModels, META } = loadData();
+  for (const t of topModels(rows.length)) {
+    const page = modelPage("model.html?m=" + META[t.name][5]);
+    assert.match(page.org, new RegExp(` · <i class="dot ${t.type}" aria-hidden="true"></i>${t.type === "open" ? "open weights" : "closed"} · `), t.name);
+  }
+  // gpt-oss-120b (IQ 102): its bar fill is under 5% wide, so the dot is the page's open-weights color (regression).
+  assert.match(modelPage("model.html?m=gpt-oss-120b").org, /class="dot open"/);
 });
 
 test("previous and next say their direction in words; site.css draws the arrows, which the fonts lack", () => {
