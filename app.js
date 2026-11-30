@@ -50,7 +50,7 @@ const h=location.hash.slice(1);setTab(["closed","open"].includes(h)?h:"all");
 function cards(type){
   return M.filter(m=>m[2]===type).map(m=>{
     const rs=rows.filter(r=>r.name===m[0]);
-    return `<article class="card"><div class="row"><div><a class="nm" href="${modelHref(m[0])}">${esc(m[0])}</a><div class="org">${esc(m[1])} · ${rel(m[0])} · ${params(m[0])}</div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(m[0])}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
+    return `<article class="card"><div class="row"><div><a class="nm" href="${modelHref(m[0])}">${esc(m[0])}</a><div class="org">${esc(m[1])} · ${rel(m[0])} · <span class="nw">${params(m[0])}</span></div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(m[0])}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
     <div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <span title="Measured by TrackingAI" aria-hidden="true">◆</span><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
     <details class="calc"><summary>Show the math</summary><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${esc(math(r))}</code></li>`).join("")}</ul></details></article>`;
   }).join("");

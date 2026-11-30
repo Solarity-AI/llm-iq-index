@@ -38,6 +38,8 @@ Content-Security-Policy without inline script, so keep fonts and scripts self-ho
 - The `Site` workflow (refresh, land the data on `main` through a pull request it opens and merges, deploy to GitHub
   Pages) runs only on demand; do not dispatch it.
 - Artificial Analysis attribution stays on the page (their API terms).
+- Visual changes follow `DESIGN.md` (color and type tokens, the 4 px spacing scale, layout, components);
+  `tests/design.test.mjs` checks `site.css` against it.
 
 ## Shipping
 
