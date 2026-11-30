@@ -32,7 +32,7 @@ Artificial Analysis scores into `data/models.json`; models it cannot classify ar
 | --- | --- |
 | `index.html`, `app.js` | the board: podium, tabs, search, sortable table (first 20 rows, "Show 20 more"), model cards, method |
 | `model.html`, `model.js` | 1 model's page: each mode's IQ calculation and evidence; an address that nearly matches 1 model (case, punctuation, a date or version suffix added, or only the start of its name, as in `qwen` or `deepseek-v4-1`) opens it; an unknown slug shows "Model not found" with up to 3 "Did you mean" links; no slug shows "Pick a model" with every model |
-| `render.js` | helpers both pages share: `esc`, `modelHref`, `math`, `calcBlock`, `evidence` |
+| `render.js` | helpers both pages share: `esc`, `modelHref`, `math` (HTML; `mathText` for a tooltip), `extLink` (a source link that opens in a new tab), `calcBlock`, `evidence` |
 | `site.css`, `fonts.css`, `fonts/` | all styles (tokens from `DESIGN.md`); self-hosted fonts |
 | `data/models.json` | the 20 models: modes and scores from the refresh; `params`, `trackingai`, `aaNames` curated by hand |
 | `data.js` | GENERATED, ~5 KB; page slugs are the last item of each `META` entry |
@@ -60,7 +60,7 @@ all 5 places together.
 | `data` | the built `data.js` (exactly 20 models, each with `META`), and `render.js` on the real data: slugs, links, every calculation and evidence item |
 | `board` | `app.js` on a stand-in DOM: the first 20 rows with "show more", the visible count, tab, search and sort kept in the address, card order |
 | `model` | `model.js` on a stand-in DOM: the back link keeps the board view across previous, next and mode links; near addresses that open 1 model; "Did you mean" on a not-found page; the "Pick a model" page |
-| `design` | `site.css` against `DESIGN.md`: type tokens, nothing under 12 px, the 4 px scale, color and type tables |
+| `design` | `site.css` against `DESIGN.md`: type tokens, nothing under 12 px, the 4 px scale, color and type tables; every character the pages, templates and `data.js` show is inside the fonts' `unicode-range` (arrows and ◆ are drawn in CSS) |
 | `privacy` | no third-party loads in `index.html`, `model.html`, `fonts.css`, `site.css`; the deployed-file list in `site.yml` |
 | `security` | a Content-Security-Policy without inline script and a referrer policy on both pages |
 | `serve` | `npm start`'s server (`scripts/serve.mjs`): a malformed address gets 400 and the server keeps running; content types |

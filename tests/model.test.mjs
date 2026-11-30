@@ -15,7 +15,7 @@ function modelPage(address, referrer = "", edit = s => s) {
   const url = new URL(address, SITE);
   const els = {};
   const el = id => (els[id] ||= { id, textContent: "", innerHTML: "" });
-  const back = { href: "./", textContent: "← All 20 models" };
+  const back = { href: "./", textContent: "All 20 models" };
   const document = { getElementById: el, querySelector: s => s === ".back" ? back : null, referrer, title: "" };
   /** The address after history.replaceState, as the browser resolves it; null when the page left it alone. */
   let fixed = null;
@@ -38,7 +38,7 @@ test("the back link keeps the board's search after previous, next and mode links
   const first = modelPage("model.html?m=deepseek-v4-1-flash", board);
   const want = "./?kind=open&q=deepseek&sort=rel&dir=asc#h-board";
   assert.equal(first.back.href, want);
-  assert.equal(first.back.textContent, "← Back to the leaderboard");
+  assert.equal(first.back.textContent, "Back to the leaderboard");
   assert.ok(first.next.length >= 1 && first.links.length > first.next.length, "previous/next and mode links exist");
   // Each link out of the first model page (previous, next, every mode) still leads back to the same board view.
   for (const href of first.links) {
@@ -53,7 +53,7 @@ test("a plain board, another site or no referrer leaves the back link at the boa
   for (const ref of [SITE, SITE + "index.html", "", "https://example.com/?q=deepseek", "https://solarity-ai.github.io/llm-karen-leaderboard/?q=deepseek"]) {
     const page = modelPage("model.html?m=claude-opus-5-5", ref);
     assert.equal(page.back.href, "./", ref);
-    assert.equal(page.back.textContent, "← All 20 models", ref);
+    assert.equal(page.back.textContent, "All 20 models", ref);
     for (const href of page.links) assert.doesNotMatch(href, /[?&](kind|q|sort|dir)=/, href);
   }
   // Coming fresh from a plain board drops any board view the model page's own address still carries.
@@ -175,4 +175,13 @@ test("no model in the address lists every model to pick from, in the board cards
   // The board view the visitor came from rides along on every link.
   const from = modelPage("model.html", SITE + "?kind=open&q=deepseek");
   for (const href of from.links) assert.match(href, /&kind=open&q=deepseek$/, href);
+});
+
+test("previous and next say their direction in words; site.css draws the arrows, which the fonts lack", () => {
+  const navs = ["model.html?m=claude-opus-5-5", "model.html?m=kimi-k3-1-pro", "model.html?m=qwen3-8-27b"].map(a => modelPage(a).main.match(/<nav class="mnav"[\s\S]*?<\/nav>/)[0]);
+  for (const nav of navs) {
+    assert.doesNotMatch(nav, /[←→]/, nav);
+    for (const a of nav.match(/<a [\s\S]*?<\/a>/g)) assert.match(a, /^<a href="model\.html\?[^"]+" rel="(prev|next)"><span class="sr-only">(Previous|Next) model: <\/span>[^<]+<\/a>$/, a);
+  }
+  assert.ok(navs.some(n => n.includes('rel="prev"')) && navs.some(n => n.includes('rel="next"')), "both directions are checked");
 });

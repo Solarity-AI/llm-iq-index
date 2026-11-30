@@ -44,7 +44,11 @@ test("each calculation ends in the board's IQ and never prints null, NaN or unde
   for (const r of R.rows) {
     const html = R.calcBlock(r);
     assert.doesNotMatch(html, /null|NaN|undefined/, `${r.name} ${r.mode}`);
-    assert.match(html, new RegExp(`→ ${r.iq}</code>`), `${r.name} ${r.mode}`);
+    // The rounding arrow is drawn (site.css) and said in words: "… = 127.6 rounds to 128" to a screen reader.
+    const to = `<span class="to"><span class="sr-only">rounds to</span></span> ${r.iq}`;
+    assert.ok(html.includes(`${to}</code>`), `${r.name} ${r.mode}`);
+    assert.match(R.math(r), /^[^<]+ = [\d.]+ <span class="to"><span class="sr-only">rounds to<\/span><\/span> \d+$/, `${r.name} ${r.mode}`);
+    assert.ok(R.math(r).endsWith(to), `${r.name} ${r.mode}`);
     assert.match(html, new RegExp(`= <b>${r.iq}</b>`), `${r.name} ${r.mode}`);
     assert.match(html, r.a ? /TrackingAI offline IQ test<\/span><code>\d+</ : /not tested/, `${r.name} ${r.mode}`);
   }
@@ -58,6 +62,10 @@ test("the evidence lists every source number with a link", () => {
     assert.equal((html.match(/<li>[\s\S]*?href="https:\/\//g) || []).length, rs.length + 2 * tested + 2, n);
     assert.doesNotMatch(html, /null|NaN|undefined/, n);
     for (const r of rs) assert.ok(html.includes(`Intelligence Index <b>${r.aa}</b>`), `${n} ${r.mode}`);
+    // Every source opens in a new tab: its arrow is drawn (class ext) and the new tab said in words.
+    const links = html.match(/<a [^>]*>[\s\S]*?<\/a>/g) || [];
+    assert.ok(links.length >= rs.length + 2, n);
+    for (const a of links) assert.match(a, /^<a class="ext" href="https:\/\/[^"]+" target="_blank" rel="noopener">\w+<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>$/, `${n}: ${a}`);
   }
 });
 

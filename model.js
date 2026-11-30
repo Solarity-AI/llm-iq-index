@@ -23,7 +23,7 @@ try{
   if(ref.origin===location.origin&&(ref.pathname===board||ref.pathname===board+"index.html"))from=ref.searchParams;
 }catch{}
 const state=view(from);
-if(state){const back=document.querySelector(".back");back.href="./?"+state+"#h-board";back.textContent="← Back to the leaderboard"}
+if(state){const back=document.querySelector(".back");back.href="./?"+state+"#h-board";back.textContent="Back to the leaderboard"}
 /** A link to a model page that carries the board view along (modelHref's output is already HTML-escaped). */
 const href=(n,m)=>modelHref(n,m)+(state?"&amp;"+esc(state):"");
 const p=new URLSearchParams(location.search);
@@ -101,9 +101,10 @@ const facts=[
   fact("Parameters",params(name)),
 ].join("");
 const pick=rs.length>1?`<nav class="mpick" aria-label="Thinking modes">${rs.map(x=>`<a href="${href(name,x.mode)}" aria-current="${x===r}">${esc(x.mode)} · ${x.iq}</a>`).join("")}</nav>`:"";
-const allRows=rs.map(x=>`<tr aria-current="${x===r}"><td><a href="${href(name,x.mode)}">${esc(x.mode)}</a>${x.a?' <span class="tag">tested</span>':""}</td><td><code>${esc(math(x))}</code></td><td class="iq">${x.iq}</td></tr>`).join("");
+const allRows=rs.map(x=>`<tr aria-current="${x===r}"><td><a href="${href(name,x.mode)}">${esc(x.mode)}</a>${x.a?' <span class="tag">tested</span>':""}</td><td><code>${math(x)}</code></td><td class="iq">${x.iq}</td></tr>`).join("");
 const prev=order[i-1],next=order[i+1];
-const nav=`<nav class="mnav" aria-label="Other models">${prev?`<a href="${href(prev.name)}">← ${esc(prev.name)}</a>`:"<span></span>"}${next?`<a href="${href(next.name)}">${esc(next.name)} →</a>`:""}</nav>`;
+// site.css draws the arrows (the self-hosted fonts have no arrow glyph); "Previous"/"Next" is said to screen readers.
+const nav=`<nav class="mnav" aria-label="Other models">${prev?`<a href="${href(prev.name)}" rel="prev"><span class="sr-only">Previous model: </span>${esc(prev.name)}</a>`:"<span></span>"}${next?`<a href="${href(next.name)}" rel="next"><span class="sr-only">Next model: </span>${esc(next.name)}</a>`:""}</nav>`;
 main.innerHTML=`<section class="mtop" aria-label="Score">
     <div class="mscore"><span class="eyebrow">${esc(r.mode)} mode</span><span class="big">${r.iq}</span><span class="sub">IQ-style score${r.a?", benchmark and direct test":", from the benchmark"}</span></div>
     <div class="mcalc">${pick}<div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(r.type)}"></i></div><span class="sub">IQ scale, 100 to 145</span></div>

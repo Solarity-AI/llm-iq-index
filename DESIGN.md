@@ -90,6 +90,11 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
 - **Kind tag**: an `open` chip (the `tag` shape, solid border in the open color) after the mode on the Overall tab, so the kind does not rest on dot color alone. The Closed and Open weights tabs already name the kind and show no tag.
 - **Phone sort menu**: a native select pill (44 px) in the count row, phones only; desktop sorts by the column heads. The sorted-by value then shows after the mode in each row.
 - **Separators**: "·" separates meta items. This is part of the readout style.
+- **Drawn symbols**: the self-hosted fonts have no ←, →, ↗ or ◆ glyph, so a typed one falls back to a system font.
+  `site.css` draws them in the text colour instead: 1 arrow shape (`--arrow`, 1 em) on the back link, before and after
+  the previous and next links, between a working and its rounded IQ ("rounds to"), and turned up-right after a link
+  that opens a source in a new tab (`ext`); a diamond (`tmark`) marks a mode TrackingAI tested. The text beside each,
+  or a screen-reader label, says what it means.
 
 ### Voice
 
@@ -115,6 +120,8 @@ Everything an agent needs to change the look without breaking it.
 5. Every link or button outside running text is at least 24 px tall on desktop and 44×44 px on phones. Grow it with padding and an equal negative margin, which leaves the layout unchanged. For a chip, use a transparent border with `background-clip:padding-box` and an inset ring.
 6. Keep CSP-safe: no `@import`, no external URLs, no new asset files. The deploy list in `.github/workflows/site.yml` is fixed.
 7. No keyboard shortcuts, no new modes or settings, no tracking.
+8. Type only characters inside the fonts' `unicode-range` in `fonts.css`; draw any other symbol in CSS (Drawn
+   symbols), with no image file or URL. `tests/design.test.mjs` checks the pages, the templates and `data.js`.
 
 ### Checks
 
