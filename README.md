@@ -45,7 +45,7 @@ Requires Node 22 or later (see `.nvmrc`); no dependencies to install.
 | `npm start` | Serves the site at http://localhost:8080 (set `PORT` to change it) |
 | `npm test` | Runs the test suite |
 | `npm run build` | Regenerates `data.js` from `data/models.json` and stamps asset versions |
-| `npm run check` | The verify command; CI (`ci.yml`) runs it on every pull request: build, tests, and a check that generated files are committed |
+| `npm run check` | The verify command: build, tests, and a check that generated files are committed. CI (`ci.yml`) runs it on every pull request that changes a file other than `*.md` or `LICENSE`; after a docs-only change, run it yourself |
 | `npm run update` | Refreshes scores from Artificial Analysis (needs `AA_API_KEY`) |
 
 After editing `data/models.json`, run `npm run build` and commit the regenerated files.
