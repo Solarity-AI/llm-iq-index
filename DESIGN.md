@@ -17,7 +17,7 @@ The look is an "observatory readout": a night-sky page, a large serif headline a
 
 ```mermaid
 flowchart LR
-  H[Header: eyebrow, H1, lede, meta] --> P[Top 3 podium] --> B[Tabs + search, count, first 20 rows, show more] --> C[20 model cards] --> M[Method] --> F[Footer]
+  H[Header: eyebrow, H1, lede, meta] --> P[Top 3 podium] --> B[Tabs + search, count, first 20 rows, show more] --> C[20 collapsible model cards] --> M[Method] --> F[Footer]
 ```
 
 ## 5-minute summary
@@ -69,14 +69,15 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
 | Not-found panel | 32 px padding (24 px on phones) |
 | Model cards | 20 px padding, 16 px gap |
 | Table cells | 12 px, with 16 px beside the model name |
-| Radius | 18 px panels, table and the calculation ledger, 16 px cards, 12 px the formula and not-found rows, 6 px the `tested` chip, 4 px `est.` and `tag`, 2 px bars, 999 px pills |
+| Radius | 18 px panels, table and the calculation ledger, 16 px cards, 12 px the formula, 6 px the `tested` chip, 4 px `est.` and `tag`, 2 px bars, 999 px pills |
 
 ### Layout
 
 1. Width is 1240 px on the laptop and grows to 72% of the screen, up to 1680 px, on the monitor. Prose keeps a readable measure: the method list is capped at 64ch and the lede at 62ch.
 2. Board: a header, then the top-3 podium in 3 columns (stacked on phones). The table comes next, with tabs and search in 1 toolbar row (full width on phones), then the count row ("20 of 60 entries"; on phones the sort menu sits at its right). The table shows its first 20 rows, with "Show 20 more" and "Show all" under it. Model cards follow, highest IQ first, in 4 columns on the laptop and 5 on the monitor, then the method in 2 columns and the footer.
-3. Model page: a back link, the name, and a score panel (score, mode pills with the scale bar, and facts). From 1100 px, the numbered calculation and the every-mode table sit side by side. Evidence follows in 3 columns, then previous and next.
-4. Model not found: a panel with the reason (ending in up to 3 "Did you mean" links in the running text when the address is close to a model name), a gold "See all 20 models" button and the top three models. An address that nearly matches exactly 1 model (another case, spaces or punctuation, the Artificial Analysis slug, a date or version suffix added, or only the start of its name with the version, size or variant missing, as in "qwen" or "deepseek-v4-1") opens that model's page instead, and the address is corrected to its slug. With no model in the address, the page is "Pick a model": the same panel with a 1-line lede and every model in the not-found rows, closed then open weights under the board's card subheads, highest IQ first as the cards run.
+   Each model card is 1 native `<details>`, closed by default. Closed (its `<summary>`, which holds no link or button): the overall rank ("No. 1" to "No. 20", as on the podium), the name, company · release · size, the best IQ, 1 key line (best mode · benchmark · number of modes), the best mode's score bar and a gold "Every mode and the math" cue. Open: every mode's IQ and bar, the math, the "Open the page for …" link and "Show in leaderboard"; the cue says "Show less". The open card's border turns gold. `index.html#card-<slug>` opens that card. Cards in a row align at the top, so opening one leaves the others as they are.
+3. Model page: a back link, the name, a meta line (company, the kind dot and kind, release, modes), and a score panel (score, mode pills with the scale bar, and facts). From 1100 px, the numbered calculation and the every-mode table sit side by side. Evidence follows in 3 columns, then previous and next.
+4. Model not found: a panel with the reason (ending in up to 3 "Did you mean" links in the running text when the address is close to a model name), a gold "Open the leaderboard" button, then every model in 1 ranked list. An address that nearly matches exactly 1 model (another case, spaces or punctuation, the Artificial Analysis slug, a date or version suffix added, or only the start of its name with the version, size or variant missing, as in "qwen" or "deepseek-v4-1") opens that model's page instead, and the address is corrected to its slug. With no model in the address, the page is "Pick a model": the same panel with a 1-line lede and the same ranked list. The list is every model, highest best IQ first, 1 row each, the whole row 1 link: rank (the top 3 in gold), kind dot and name, company, IQ, each row 44 px or taller with a hairline under it; on phones the company sits under the name. From 1100 px it runs down 2 columns (1 to 10, then 11 to 20).
 5. There is 1 phone breakpoint, `max-width: 720px`. The views checked are the laptop (1536×960), the monitor (2560×1440) and the phone (360×780).
 
 ### Components
@@ -87,12 +88,13 @@ Line height: 1.6 for reading text and 1.5 for labels. Headlines use 1.02, and sc
 - **Calculation ledger**: numbered gold badges on a rail inside 1 panel, with the gold-ringed total below.
 - **Count**: 14 px mono muted, the shown number in `--fg` bold. It is the board's live status line.
 - **Show more**: 2 pill buttons on `--surface` with a `--line` border, centered under the table; the border turns gold on hover.
+- **Kind dot**: an 8 px dot in the kind colour before a model's name or kind, everywhere a model is named (podium, table, Pick a model list, model page meta line). It keeps the kind colour on a page whose score bar is a sliver (an IQ near 100).
 - **Kind tag**: an `open` chip (the `tag` shape, solid border in the open color) after the mode on the Overall tab, so the kind does not rest on dot color alone. The Closed and Open weights tabs already name the kind and show no tag.
 - **Phone sort menu**: a native select pill (44 px) in the count row, phones only; desktop sorts by the column heads. The sorted-by value then shows after the mode in each row.
 - **Separators**: "·" separates meta items. This is part of the readout style.
 - **Drawn symbols**: the self-hosted fonts have no ←, →, ↗ or ◆ glyph, so a typed one falls back to a system font.
   `site.css` draws them in the text colour instead: 1 arrow shape (`--arrow`, 1 em) on the back link, before and after
-  the previous and next links, between a working and its rounded IQ ("rounds to"), and turned up-right after a link
+  the previous and next links, turned down after a model card's cue (up when the card is open), between a working and its rounded IQ ("rounds to"), and turned up-right after a link
   that opens a source in a new tab (`ext`); a diamond (`tmark`) marks a mode TrackingAI tested. The text beside each,
   or a screen-reader label, says what it means. An `ext` link says "opens in a new tab" in its `aria-label`, not in
   hidden text, so its 12 px source line stays under the design lint's 80-character paragraph limit.

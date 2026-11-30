@@ -30,15 +30,14 @@ const p=new URLSearchParams(location.search);
 const slug=(p.get("m")||"").trim(),want=p.get("mode")||"";
 // Models in board order (each by its best mode); the URL value is only ever compared, never used as a key.
 const order=topModels(rows.length);
-/** 1 model's row in a list of models: kind dot, linked name, best IQ. */
-const pickRow=t=>`<li><a href="${href(t.name)}"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}</a><span class="iq">${t.iq}</span></li>`;
+/** Every model as 1 overall ranked list, highest best IQ first (the board's model order): 1 row per model, the whole
+ *  row 1 link with its rank, kind dot, name, company and IQ. The kind and "IQ" are said in words to screen readers. */
+const ranked=`<div class="nftop"><div class="eyebrow" id="h-all">All ${order.length} models, highest IQ first</div><ol class="ranks" aria-labelledby="h-all">${order.map((t,n)=>`<li><a href="${href(t.name)}"><span class="rk" aria-hidden="true">${String(n+1).padStart(2,"0")}</span><span class="nm"><i class="dot ${t.type}" aria-hidden="true"></i>${esc(t.name)}<span class="sr-only"> (${t.type==="open"?"open weights":"closed"}),</span></span><span class="org">${esc(t.org)}</span><span class="iq"><span class="sr-only">, IQ </span>${t.iq}</span></a></li>`).join("")}</ol></div>`;
 if(!slug){
-  // No model asked for: every model to pick from, in the board cards' order (closed, then open weights, each by best
-  // IQ), so the page is never a dead end.
+  // No model asked for: every model to pick from, so the page is never a dead end.
   document.getElementById("m-name").textContent="Pick a model";
   document.title="Pick a model · LLM IQ Leaderboard";
-  const group=(k,label)=>`<div class="nftop"><div class="subh" id="h-${k}"><i class="dot ${k}" aria-hidden="true"></i>${label}</div><ol aria-labelledby="h-${k}">${order.filter(t=>t.type===k).map(pickRow).join("")}</ol></div>`;
-  main.innerHTML=`<section class="nf" aria-label="Pick a model"><p class="lede">Open any of the ${order.length} models for its IQ-style score, the full calculation and every source. Highest IQ first, as on the board.</p>${group("closed","Closed models")}${group("open","Open-weight models")}</section>`;
+  main.innerHTML=`<section class="nf" aria-label="Pick a model"><p class="lede">Open any of the ${order.length} models for its IQ-style score, the full calculation and every source.</p>${ranked}</section>`;
   return;
 }
 // Forgiving links: an address that nearly matches exactly 1 model opens that model's page, and the address is
@@ -81,8 +80,7 @@ if(i<0){
   const scored=order.map(t=>[t,score(t)]),best=Math.max(0,...scored.map(x=>x[1]));
   const near=best?scored.filter(x=>x[1]===best).slice(0,3).map(x=>x[0]):[];
   const named=near.map(t=>`<a href="${href(t.name)}">${esc(t.name)}</a>`).reduce((s,a,j,l)=>s+(j?(j===l.length-1?" or ":", "):"")+a,"");
-  const top=topModels(3).map(pickRow).join("");
-  main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. ${named?`Did you mean ${named}?`:"It may have left the top 10 of its kind."}</p><a class="btn" href="./">See all 20 models</a><div class="nftop"><div class="eyebrow" id="h-top">Top three models</div><ol aria-labelledby="h-top">${top}</ol></div></section>`;
+  main.innerHTML=`<section class="nf" aria-label="Model not found"><p class="lede">No model on the leaderboard matches “${esc(slug)}”. ${named?`Did you mean ${named}?`:"It may have left the top 10 of its kind."}</p><a class="btn" href="./">Open the leaderboard</a>${ranked}</section>`;
   return;
 }
 const name=order[i].name,rs=modelRows(name);
@@ -90,7 +88,8 @@ const r=rs.find(x=>x.mode===want)||rs[0];
 const kind=r.type==="open"?"open weights":"closed";
 document.title=`${name} (${r.mode}) · IQ ${r.iq} · LLM IQ Leaderboard`;
 document.getElementById("m-name").textContent=name;
-document.getElementById("m-org").textContent=`${r.org} · ${kind} · released ${rel(name)} · ${rs.length} thinking mode${rs.length>1?"s":""}`;
+// The kind dot is a fixed-size mark in the kind colour: the score bar alone shrinks to a sliver near IQ 100.
+document.getElementById("m-org").innerHTML=`${esc(r.org)} · <i class="dot ${r.type}" aria-hidden="true"></i>${kind} · released ${esc(rel(name))} · ${rs.length} thinking mode${rs.length>1?"s":""}`;
 const all=rows.indexOf(r)+1,same=rows.filter(x=>x.type===r.type),k=same.indexOf(r)+1;
 const fact=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
 const facts=[

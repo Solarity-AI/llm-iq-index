@@ -88,17 +88,27 @@ document.querySelector("[role=tablist]").onkeydown=e=>{const i=TABS.indexOf(tab)
 qEl.oninput=()=>{limit=PAGE;render()};
 setSort(sortKey,sortDir);setTab(tab);
 
-/** Model cards in board order: each model by its best mode, highest IQ first (as the podium and model pages). */
+/** Model cards in board order: each model by its best mode, highest IQ first (as the podium and model pages). Each card
+ *  is 1 native <details>, closed by default: closed it shows the overall rank (as on the podium and the Pick a model
+ *  list), name, company, release, size, best IQ and the best mode's benchmark; open it adds every mode's IQ and bar,
+ *  the math, the model page link and "Show in leaderboard". The summary holds no link or button (nothing interactive
+ *  inside a <summary>), so the model page link sits in the open part. id="card-<slug>" lets a link open 1 card. */
+const order=topModels(rows.length);
 function cards(type){
-  return topModels(rows.length).filter(t=>t.type===type).map(({name,org})=>{
-    const rs=modelRows(name);
-    return `<article class="card"><div class="row"><div><a class="nm" href="${modelHref(name)}">${esc(name)}</a><div class="org">${esc(org)} · ${rel(name)} · <span class="nw">${params(name)}</span></div><div class="org">best mode: ${esc(rs[0].mode)}</div><button type="button" class="showbtn" data-model="${esc(name)}">Show in leaderboard</button></div><div class="big">${rs[0].iq}</div></div>
-    <div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <i class="tmark" title="Measured by TrackingAI" aria-hidden="true"></i><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
-    <details class="calc"><summary>Show the math</summary><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${math(r)}</code></li>`).join("")}</ul></details></article>`;
+  return order.map((t,n)=>[t,n+1]).filter(([t])=>t.type===type).map(([{name,org},n])=>{
+    const rs=modelRows(name),b=rs[0];
+    return `<details class="card" id="card-${esc(slugOf(name))}"><summary><span class="row"><span class="who"><span class="rk">No. ${n}</span><span class="nm">${esc(name)}</span><span class="org">${esc(org)} · ${rel(name)} · <span class="nw">${params(name)}</span></span></span><span class="big"><span class="sr-only">IQ </span>${b.iq}</span></span>
+    <span class="key">${esc(b.mode)} mode · benchmark ${b.aa} · ${rs.length} mode${rs.length>1?"s":""}</span><span class="bar" aria-hidden="true"><i style="width:${pct(b.iq)}%;background:${col(type)}"></i></span><span class="cue"><span class="shut">Every mode and the math</span><span class="opened">Show less</span></span></summary>
+    <div class="body"><div class="modes">${rs.map(r=>`<div class="mrow"><span>${esc(r.mode)}${r.a?` <i class="tmark" title="Measured by TrackingAI" aria-hidden="true"></i><span class="sr-only">, measured by TrackingAI</span>`:""}</span><div class="bar" aria-hidden="true"><i style="width:${pct(r.iq)}%;background:${col(type)}"></i></div><b>${r.iq}</b></div>`).join("")}</div>
+    <div class="calc"><h3>The math</h3><ul>${rs.map(r=>`<li><span>${esc(r.mode)}</span> <code>${math(r)}</code></li>`).join("")}</ul></div>
+    <div class="links"><a class="pagelink" href="${modelHref(name)}">Open the page for ${esc(name)}</a><button type="button" class="showbtn" data-model="${esc(name)}">Show in leaderboard</button></div></div></details>`;
   }).join("");
 }
 document.getElementById("closed").innerHTML=cards("closed");
 document.addEventListener("click",e=>{const b=e.target.closest(".showbtn");if(!b)return;qEl.value=b.dataset.model;setTab("all");document.getElementById("h-board").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});qEl.focus({preventScroll:true})});
 document.getElementById("open").innerHTML=cards("open");
+/** A link to 1 card (index.html#card-<slug>) opens it; the browser scrolls to it. */
+function openCard(){const h=location.hash.slice(1);if(/^card-[a-z0-9-]+$/.test(h)){const c=document.getElementById(h);if(c&&"open" in c){c.open=true;c.scrollIntoView()}}}
+openCard();onhashchange=openCard;
 
 try{document.getElementById("upd").textContent=new Date(UPDATED).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC",timeZoneName:"short"})}catch{}
